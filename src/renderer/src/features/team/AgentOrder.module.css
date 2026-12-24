@@ -1,0 +1,49 @@
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.order ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-small);
+}
+
+.name span:last-child {
+  color: var(--ink-soft);
+}
+
+.order button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  font-weight: 800;
+}
+
+.order button:disabled {
+  opacity: 0.35;
+}

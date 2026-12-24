@@ -1,0 +1,38 @@
+.screen {
+  align-self: center;
+  width: min(460px, 100%);
+  padding: 14px 22px 14px;
+  border-radius: 20px;
+  border: 3px solid var(--screen-edge);
+  background: var(--screen);
+  color: var(--white);
+  text-align: center;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.track {
+  height: 10px;
+  margin: 10px 0 8px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--screen-track);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 5px;
+  background: var(--screen-fill);
+  transition: width 0.6s;
+}
+
+.progress {
+  font-size: var(--text-small);
+  font-weight: 700;
+}

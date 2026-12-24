@@ -1,0 +1,16 @@
+name: Ask for a feature
+description: Suggest something new, or another AI to support
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like to do?
+      description: Describe what you want to achieve, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: Optional. A sketch or an example helps.

@@ -1,0 +1,22 @@
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.35;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 800;
+}

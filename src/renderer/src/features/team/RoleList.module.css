@@ -1,0 +1,15 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.warning {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--waiting-soft);
+  color: var(--ink);
+  border: 2px solid var(--waiting);
+  font-weight: 800;
+}

@@ -1,0 +1,25 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 10px 16px;
+  border-radius: var(--radius-big);
+  background: rgb(255 255 255 / 0.14);
+}
+
+.column h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  color: var(--on-wall);
+  font-size: 17px;
+}

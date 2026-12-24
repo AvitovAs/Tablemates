@@ -1,0 +1,35 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+}
+
+.you,
+.quiet {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-big);
+}
+
+.quiet {
+  display: flex;
+  align-items: center;
+  background: var(--white);
+  font-weight: 800;
+}
+
+.chair {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 3px dashed var(--on-wall);
+  border-radius: var(--radius-big);
+  background: none;
+  color: var(--on-wall);
+  font-weight: 800;
+}
+
+.chair:hover {
+  background: rgb(255 255 255 / 0.15);
+}

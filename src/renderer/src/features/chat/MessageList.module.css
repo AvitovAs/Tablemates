@@ -1,0 +1,21 @@
+.list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column-reverse;
+  min-height: 80px;
+  overflow-y: auto;
+  padding: 16px 18px;
+}
+
+.items {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  /* A short conversation starts at the top. */
+  margin-bottom: auto;
+}
+
+.empty {
+  color: var(--ink-soft);
+}

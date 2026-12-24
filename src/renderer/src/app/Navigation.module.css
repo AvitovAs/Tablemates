@@ -1,0 +1,27 @@
+.nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--nav-width);
+  overflow-y: auto;
+  padding: 12px 8px;
+  background: var(--white);
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.demo {
+  padding: 4px 6px;
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}

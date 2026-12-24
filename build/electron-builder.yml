@@ -1,0 +1,23 @@
+appId: com.tablemates.app
+productName: Tablemates
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+# These packages contain programs, and a program cannot run from inside the app archive.
+asarUnpack:
+  - node_modules/@openai/codex-win32-x64/**
+  - node_modules/@anthropic-ai/claude-agent-sdk-win32-x64/**
+# Installs what is missing and opens the sign-ins. build/installer.nsh starts it.
+extraResources:
+  - from: build/setup
+    to: setup
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  # The last page asks instead. See build/installer.nsh.
+  createDesktopShortcut: false
+  include: build/installer.nsh

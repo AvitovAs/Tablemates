@@ -1,0 +1,28 @@
+.space {
+  display: flex;
+  align-items: flex-end;
+  height: var(--bubble-space);
+}
+
+.bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--bubble-size) * 1.18);
+  height: var(--bubble-size);
+  margin-bottom: 18px;
+  border-radius: 34px;
+  background: var(--white);
+}
+
+/* The bubble's tail. */
+.bubble::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 3px);
+  left: calc(50% - 15px);
+  border: 15px solid transparent;
+  border-top: 19px solid var(--white);
+  border-bottom: 0;
+}

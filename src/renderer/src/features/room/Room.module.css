@@ -1,0 +1,13 @@
+.room {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+
+.stage {
+  position: relative;
+  align-self: center;
+  width: 100%;
+}

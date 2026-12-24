@@ -1,0 +1,9 @@
+.room {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding: 18px 12px;
+  border-radius: var(--radius-big);
+  background: linear-gradient(var(--wall) 0 62%, var(--floor) 62% 100%);
+  border: 3px solid var(--white);
+}

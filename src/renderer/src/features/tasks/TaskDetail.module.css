@@ -1,0 +1,21 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.handoff {
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.handoff summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.handoff[open] summary {
+  margin-bottom: 8px;
+}

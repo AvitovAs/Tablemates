@@ -1,0 +1,30 @@
+.card,
+.compact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compact {
+  padding: 10px 12px 12px;
+  border: 2px solid var(--waiting);
+  border-radius: var(--radius);
+  font-size: var(--text-small);
+}
+
+.detail {
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.compact .detail {
+  max-height: 110px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}

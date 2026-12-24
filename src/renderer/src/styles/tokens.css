@@ -1,0 +1,76 @@
+/* Every colour, size and font in the app. Change the look here. */
+:root {
+  --wall: #1f3268;
+  --floor: #14224b;
+  /* Text and lines straight on the wall or the floor. */
+  --on-wall: #ffffff;
+  --ink: #16213f;
+  --ink-soft: #4d5a80;
+  --white: #ffffff;
+  --panel: #f1f4fd;
+  --line: #e2e8f7;
+  --furniture-edge: #9fb4e6;
+  --input-line: #7383ad;
+  --accent: #5b2bd9;
+  --accent-soft: #e6dcff;
+  --waiting: #ff8a00;
+  --waiting-soft: #ffe3c2;
+  --done: #12a150;
+  --done-text: #0a6b35;
+  --failed: #d22748;
+  --failed-text: #a8143a;
+  --failed-soft: #ffe1e7;
+  --unknown: #7383ad;
+  --paper: #ffe45c;
+  --chair: #5a76bd;
+  --pupil: #0f1830;
+  --screen: #0b1431;
+  --screen-edge: #6f8bd6;
+  --screen-track: #3a4d86;
+  --screen-fill: #3ddc84;
+
+  --font-display: 'Fredoka Variable', system-ui, sans-serif;
+  --font-body: 'Nunito Variable', system-ui, sans-serif;
+  --font-code: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --text-small: 14px;
+  --text-body: 16px;
+  --text-title: 24px;
+
+  --radius-small: 10px;
+  --radius: 18px;
+  --radius-big: 26px;
+  --shadow-furniture: 0 8px 0 var(--furniture-edge);
+
+  --nav-width: 92px;
+  --chat-width: clamp(340px, 28vw, 440px);
+
+  /* The room shrinks on short windows. */
+  --character-size: 170px;
+  --bubble-space: 112px;
+  --bubble-size: 88px;
+}
+
+@media (max-height: 800px) {
+  :root {
+    --character-size: 124px;
+    --bubble-space: 84px;
+    --bubble-size: 68px;
+  }
+}
+
+@media (max-height: 680px) {
+  :root {
+    --character-size: 108px;
+    --bubble-space: 72px;
+    --bubble-size: 58px;
+    --text-title: 20px;
+  }
+}
+
+@media (min-width: 1700px) and (min-height: 940px) {
+  :root {
+    --character-size: 210px;
+    --bubble-space: 130px;
+    --bubble-size: 100px;
+  }
+}

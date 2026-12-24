@@ -1,0 +1,39 @@
+.paper {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(230px, 100%);
+  padding: 7px 14px 7px 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  font-size: var(--text-small);
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-1.5deg);
+  transition:
+    left 1s ease-in-out,
+    top 1s ease-in-out;
+}
+
+.paper svg {
+  flex: none;
+  width: 16px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sheet {
+  fill: var(--white);
+}
+
+.paper span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

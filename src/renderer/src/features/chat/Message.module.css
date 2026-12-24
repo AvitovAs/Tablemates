@@ -1,0 +1,47 @@
+.theirs,
+.mine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.mine {
+  align-items: flex-end;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 800;
+}
+
+.body {
+  max-width: 94%;
+  padding: 11px 15px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.mine .body {
+  background: var(--accent-soft);
+}
+
+.jobs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px solid var(--white);
+  overflow-wrap: anywhere;
+}

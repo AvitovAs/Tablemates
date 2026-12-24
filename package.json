@@ -1,0 +1,42 @@
+{
+  "name": "tablemates",
+  "productName": "Tablemates",
+  "version": "0.1.0",
+  "description": "A conference room where several AIs work together, and only Claude can touch your PC.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "postinstall": "install-electron",
+    "setup": "powershell -NoProfile -ExecutionPolicy Bypass -File build/setup/setup.ps1",
+    "dev": "electron-vite dev -c build/electron.vite.config.ts",
+    "start": "electron-vite build -c build/electron.vite.config.ts && electron .",
+    "build": "electron-vite build -c build/electron.vite.config.ts",
+    "typecheck": "tsc -p src",
+    "package": "electron-vite build -c build/electron.vite.config.ts && electron-builder --win --config build/electron-builder.yml",
+    "demo": "electron-vite build -c build/electron.vite.config.ts && electron . --demo"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.358",
+    "@anthropic-ai/sdk": "1.25.0",
+    "@fontsource-variable/fredoka": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@openai/codex": "0.180.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

@@ -1,0 +1,35 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.locked {
+  padding: 3px 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: var(--text-small);
+  font-weight: 800;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.does {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

@@ -1,0 +1,24 @@
+.rich {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rich ul,
+.rich ol {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+
+.rich code {
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--white);
+}
+
+.rich pre {
+  white-space: pre;
+  overflow-wrap: normal;
+}

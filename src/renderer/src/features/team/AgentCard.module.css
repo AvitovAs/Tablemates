@@ -1,0 +1,50 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.face {
+  flex: none;
+  width: 68px;
+}
+
+.names {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.names p {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.names .yes,
+.names .no {
+  font-weight: 800;
+}
+
+.names .yes {
+  color: var(--done-text);
+}
+
+.names .no {
+  color: var(--failed-text);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.facts dt {
+  font-weight: 800;
+}
+
+.facts dd {
+  margin: 0;
+}

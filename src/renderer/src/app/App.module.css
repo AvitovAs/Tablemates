@@ -1,0 +1,36 @@
+.shell {
+  display: flex;
+  height: 100%;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.chat {
+  flex: none;
+  width: var(--chat-width);
+  height: 100%;
+}
+
+.drawer {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 0 auto;
+  width: min(400px, calc(100vw - var(--nav-width)));
+  box-shadow: -12px 0 30px rgb(11 20 49 / 0.4);
+}
+
+.chat[hidden],
+.drawer[hidden] {
+  display: none;
+}
+
+.loading {
+  padding: 40px;
+  color: var(--on-wall);
+  text-align: center;
+  font-weight: 800;
+}

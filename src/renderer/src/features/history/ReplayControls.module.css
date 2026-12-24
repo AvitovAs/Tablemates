@@ -1,0 +1,17 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: var(--text-small);
+}
+
+button.play {
+  width: 96px;
+}
+
+.controls input {
+  flex: 1 1 160px;
+  accent-color: var(--accent);
+}
