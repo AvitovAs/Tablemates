@@ -1,4 +1,5 @@
-.paper {
+.paper,
+.arriving {
   position: absolute;
   z-index: 2;
   display: flex;
@@ -9,21 +10,26 @@
   border: 0;
   border-radius: var(--radius-small);
   background: var(--paper);
+  color: var(--on-bright);
   font-size: var(--text-small);
   font-weight: 800;
   white-space: nowrap;
   transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.arriving {
   transition:
     left 1s ease-in-out,
     top 1s ease-in-out;
 }
 
-.paper svg {
+.paper svg,
+.arriving svg {
   flex: none;
   width: 16px;
   height: 20px;
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--on-bright);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -33,7 +39,8 @@
   fill: var(--white);
 }
 
-.paper span {
+.paper span,
+.arriving span {
   overflow: hidden;
   text-overflow: ellipsis;
 }

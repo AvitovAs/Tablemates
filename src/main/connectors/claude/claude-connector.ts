@@ -10,9 +10,9 @@ import { guardOptions } from './permission-options';
 import { claudeProfile } from './profile';
 import { runQuery } from './run-query';
 import { describeToolUse } from './step-text';
-import { executorGuard, textOnlyGuard } from './tool-guard';
+import { ANSWER_TOOL, executorGuard, textOnlyGuard } from './tool-guard';
 
-export interface ClaudeOptions {
+interface ClaudeOptions {
   workDir: string;
   /** How long a text turn may say nothing. */
   silenceMs?: number;
@@ -69,10 +69,11 @@ async function runExecutorTurn(turn: ExecutorTurn): Promise<TurnResult> {
     // Helpers report through the list above, so only the main thread's tools become steps.
     if (message.type !== 'assistant' || message.parent_tool_use_id !== null) return;
     for (const block of message.message.content) {
-      if (block.type !== 'tool_use' || block.name === 'StructuredOutput') continue;
+      if (block.type !== 'tool_use' || block.name === ANSWER_TOOL) continue;
       turn.onProgress({ kind: 'step', text: describeToolUse(block.name, block.input, turn.projectDir) });
     }
   };
 
-  return runQuery(turn, { tools: [...EXECUTOR_TOOLS], cwd: turn.projectDir, ...guardOptions(guard) }, report);
+  const onCommand = (command: string, passed: boolean) => turn.onProgress({ kind: 'command', command, passed });
+  return runQuery(turn, { tools: [...EXECUTOR_TOOLS], cwd: turn.projectDir, ...guardOptions(guard, onCommand) }, report);
 }

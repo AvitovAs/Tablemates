@@ -41,10 +41,15 @@ async function demoTurn(profile: AgentProfile, turn: Turn, delayMs: number): Pro
   const result = { tokens: 1200, costUsd: profile.id === claudeProfile.id ? 0.04 : undefined };
   // Only the Lead asks for a schema.
   if (turn.schema) {
-    const plan = demoPlan();
+    const plan = demoPlan(askedIn(turn.prompt));
     return { ...result, text: JSON.stringify(plan), structured: plan };
   }
   return { ...result, text: demoText(turn) };
+}
+
+/** The message, taken out of what the Lead was told. */
+function askedIn(prompt: string): string {
+  return /--- the user’s new message ---\n([^\n]*)/.exec(prompt)?.[1]?.trim() || 'A demo request';
 }
 
 function demoText({ system, prompt }: Turn): string {

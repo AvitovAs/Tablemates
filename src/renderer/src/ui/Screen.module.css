@@ -8,8 +8,7 @@
   padding: 24px clamp(16px, 2.5vw, 36px) 32px;
 }
 
-/* :where keeps this easy to override. */
-:where(.header h1, .screen > h2, .screen > p) {
+.header h1 {
   color: var(--on-wall);
 }
 

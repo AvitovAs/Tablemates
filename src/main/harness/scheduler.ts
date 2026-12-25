@@ -1,10 +1,10 @@
 import type { AgentId } from '@shared/agents';
 import type { Task } from '@shared/tasks';
-import { stopped } from './text';
+import { stoppedError } from '../connectors/connector';
 
 /** Starts each task once the tasks it depends on are done. Each AI does one task at a time. */
 
-export interface Schedule {
+interface Schedule {
   tasks: Task[];
   /** The AIs that a task keeps busy. */
   agentsFor(task: Task): AgentId[];
@@ -63,6 +63,6 @@ export async function schedule({ tasks, agentsFor, run, skip, signal }: Schedule
   }
   // Running tasks have been told to stop. Wait for them, so nothing is still touching the project.
   await Promise.all(running);
-  if (signal.aborted) throw stopped();
+  if (signal.aborted) throw stoppedError();
   return failed.size === 0;
 }

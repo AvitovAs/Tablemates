@@ -7,8 +7,8 @@ import { isProtected, pathInside } from '../gate/policy';
 const SKIPPED = new Set(['.git', 'node_modules', '.venv', 'venv', '__pycache__', 'dist', 'out', 'build', 'target', 'bin', 'obj', '.next', 'release']);
 const MAX_LISTED = 400;
 const MAX_FILES = 20;
-const PER_FILE = 20_000;
-const TOTAL = 80_000;
+const PER_FILE = 60_000;
+const TOTAL = 160_000;
 
 /** Paths of the project's files, nearest the top first. Links are not followed. */
 export function listProjectFiles(projectDir: string, max = MAX_LISTED): string[] {
@@ -34,7 +34,7 @@ export function readProjectFiles(projectDir: string, files: string[]): string {
     const read = readOne(projectDir, file, Math.min(PER_FILE, room));
     if (typeof read === 'string') return `[${file}: not shown, ${read}]`;
     room -= read.text.length;
-    const note = read.cut ? '\n[The rest of this file was cut here.]' : '';
+    const note = read.cut ? '\n[The rest of this file was cut here. Do not give this file back whole: describe the change to make in it.]' : '';
     return `### ${file}\n\`\`\`\n${read.text}\n\`\`\`${note}`;
   });
   if (files.length > MAX_FILES) blocks.push(`[${files.length - MAX_FILES} more files were left out.]`);

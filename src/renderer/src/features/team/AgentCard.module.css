@@ -15,20 +15,15 @@
 }
 
 .names p {
-  color: var(--ink-soft);
   font-size: var(--text-small);
-}
-
-.names .yes,
-.names .no {
   font-weight: 800;
 }
 
-.names .yes {
+.yes {
   color: var(--done-text);
 }
 
-.names .no {
+.no {
   color: var(--failed-text);
 }
 
@@ -47,4 +42,24 @@
 
 .facts dd {
   margin: 0;
+}
+
+.details summary {
+  font-size: var(--text-small);
+}
+
+.details > * + * {
+  margin-top: 10px;
+}
+
+.model {
+  display: block;
+  font-size: var(--text-small);
+  font-weight: 800;
+}
+
+.model small {
+  display: block;
+  color: var(--ink-soft);
+  font-weight: 500;
 }

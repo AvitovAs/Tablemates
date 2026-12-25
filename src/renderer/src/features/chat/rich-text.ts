@@ -1,11 +1,14 @@
-/** A very small reader for message text: paragraphs, code blocks, lists, `code` and **bold**. */
+/** A very small reader for message text: paragraphs, code blocks, lists, tables, `code` and **bold**. */
 
-export type Block =
+type Block =
   | { kind: 'text'; lines: string[] }
   | { kind: 'code'; text: string }
+  | { kind: 'table'; head: string[]; rows: string[][] }
   | { kind: 'list'; ordered: boolean; start: number; items: string[] };
 
 const LIST_ITEM = /^\s*([-*]|\d+[.)])\s+(.*)$/;
+/** The line of dashes under the head of a table. */
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$|^\s*\|\s*:?-+:?\s*\|\s*$/;
 
 export function parseBlocks(source: string): Block[] {
   const blocks: Block[] = [];
@@ -21,7 +24,27 @@ export function parseBlocks(source: string): Block[] {
       open = null;
       continue;
     }
+    // A whole web page that came without a code block.
+    if (/^\s*<(!doctype html|html\b)/i.test(line)) {
+      const end = lines.findIndex((l, at) => at >= i && /<\/html>/i.test(l));
+      // A lone "<html>" line is only a line of code. A page that starts with its doctype was cut off.
+      if (end >= 0 || /doctype/i.test(line)) {
+        const last = end < 0 ? lines.length - 1 : end;
+        blocks.push({ kind: 'code', text: lines.slice(i, last + 1).join('\n') });
+        open = null;
+        i = last;
+        continue;
+      }
+    }
     if (!line.trim()) {
+      open = null;
+      continue;
+    }
+    if (line.includes('|') && TABLE_RULE.test(lines[i + 1] ?? '')) {
+      const rows: string[][] = [];
+      for (i += 2; i < lines.length && lines[i].includes('|'); i++) rows.push(cellsOf(lines[i]));
+      i--;
+      blocks.push({ kind: 'table', head: cellsOf(line), rows });
       open = null;
       continue;
     }
@@ -42,6 +65,11 @@ export function parseBlocks(source: string): Block[] {
     }
   }
   return blocks;
+}
+
+function cellsOf(line: string): string[] {
+  const inside = line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '');
+  return inside.split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll('\\|', '|'));
 }
 
 /** Splits a line so that the odd-numbered pieces are `code` or **bold**. */

@@ -1,7 +1,7 @@
 {
   "name": "tablemates",
   "productName": "Tablemates",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A conference room where several AIs work together, and only Claude can touch your PC.",
   "license": "MIT",
   "private": true,
@@ -11,11 +11,11 @@
     "postinstall": "install-electron",
     "setup": "powershell -NoProfile -ExecutionPolicy Bypass -File build/setup/setup.ps1",
     "dev": "electron-vite dev -c build/electron.vite.config.ts",
-    "start": "electron-vite build -c build/electron.vite.config.ts && electron .",
+    "start": "npm run build && electron .",
     "build": "electron-vite build -c build/electron.vite.config.ts",
     "typecheck": "tsc -p src",
-    "package": "electron-vite build -c build/electron.vite.config.ts && electron-builder --win --config build/electron-builder.yml",
-    "demo": "electron-vite build -c build/electron.vite.config.ts && electron . --demo"
+    "package": "npm run build && electron-builder --win --config build/electron-builder.yml",
+    "demo": "npm run build && electron . --demo"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.358",

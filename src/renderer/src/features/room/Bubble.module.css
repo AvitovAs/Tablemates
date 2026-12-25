@@ -13,7 +13,7 @@
   height: var(--bubble-size);
   margin-bottom: 18px;
   border-radius: 34px;
-  background: var(--white);
+  background: var(--surface);
 }
 
 /* The bubble's tail. */
@@ -23,6 +23,6 @@
   top: calc(100% - 3px);
   left: calc(50% - 15px);
   border: 15px solid transparent;
-  border-top: 19px solid var(--white);
+  border-top: 19px solid var(--surface);
   border-bottom: 0;
 }

@@ -1,5 +1,3 @@
-import { ConnectorError } from '../connectors/connector';
-
 /** Small helpers for text and errors. */
 
 export function clip(text: string, max: number): string {
@@ -9,18 +7,21 @@ export function clip(text: string, max: number): string {
 const SHORT = 700;
 
 /** Lines that are meant for the harness, not for the user. */
-const MARKERS = /^[\s*]*(VERDICT|AGREED):.*$/gim;
+const MARKERS = /^[\s*]*VERDICT:.*$/gim;
 
-/** What goes in the chat. The whole answer travels with the task. */
-export function shortForm(text: string): string {
-  const whole = text.replace(MARKERS, '').trim() || text.trim();
+export function withoutMarkers(answer: string): string {
+  return answer.replace(MARKERS, '').trim() || answer.trim();
+}
+
+/** The first paragraphs of a long answer. */
+export function startOf(whole: string): string {
   if (whole.length <= SHORT) return whole;
   let start = '';
   for (const paragraph of whole.split(/\n\s*\n/)) {
     if (start.length + paragraph.length > SHORT) break;
     start += `${paragraph}\n\n`;
   }
-  return `${start.trim() || `${whole.slice(0, SHORT).trim()}…`}\n\nThe full answer is in the task.`;
+  return `${start.trim() || whole.slice(0, SHORT).trim()}…`;
 }
 
 /** A title: the first line, kept short. */
@@ -31,8 +32,4 @@ export function headline(text: string, max = 60): string {
 
 export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-export function stopped(): ConnectorError {
-  return new ConnectorError('stopped', 'Stopped');
 }

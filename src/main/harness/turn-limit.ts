@@ -1,6 +1,5 @@
-import { EXECUTOR_AGENT } from '@shared/agents';
+import { stoppedError } from '../connectors/connector';
 import type { Run } from './run';
-import { stopped } from './text';
 
 /** Only a clear no ends the request: "ok" or "continue" must not throw away its work. */
 const REFUSALS = ['no', 'לא', 'עצור', 'תעצור'];
@@ -20,14 +19,14 @@ export function createTurnLimit(run: Run): TurnLimit {
 
   async function askForMore(taskId?: string): Promise<void> {
     const answer = await run.askUser({
-      agentId: EXECUTOR_AGENT,
+      agentId: run.lead,
       taskId,
       text: `This request has used ${used} AI turns, which is your limit. Should the AIs go on?`,
       options: ['Go on', 'Stop here'],
     });
     if (refuses(answer.trim().toLowerCase())) {
       run.stop();
-      throw stopped();
+      throw stoppedError();
     }
     allowed += run.deps.getSettings().limits.turnsPerRequest;
   }

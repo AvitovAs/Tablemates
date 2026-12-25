@@ -1,42 +1,51 @@
+import { useState } from 'react';
 import type { AgentInfo } from '@shared/agents';
-import type { RoomState } from '@shared/room-state';
-import type { Settings } from '@shared/settings';
+import type { SettingsEditor } from '../../app/use-settings-editor';
 import { Button } from '../../ui/Button';
+import { Panel } from '../../ui/Panel';
 import { Screen } from '../../ui/Screen';
-import { useRun } from '../../ui/Toasts';
-import { AddAgentForm } from './AddAgentForm';
 import { AgentCard } from './AgentCard';
-import { BriefAndLimits } from './BriefAndLimits';
-import { ProjectFolder } from './ProjectFolder';
+import { AgentForm } from './AgentForm';
 import { RoleList } from './RoleList';
-import { SaveBar } from './SaveBar';
-import type { SettingsDraft } from './use-settings-draft';
 import styles from './TeamScreen.module.css';
 
 interface Props {
   agents: AgentInfo[];
-  settings: Settings;
-  usage: RoomState['usage'];
-  draft: SettingsDraft;
-  focusAddForm: boolean;
+  editor: SettingsEditor;
 }
 
-export function TeamScreen({ agents, settings, usage, draft, focusAddForm }: Props) {
-  const run = useRun();
+/** Who sits at the table and who does which job. Edits save themselves. */
+export function TeamScreen({ agents, editor }: Props) {
+  const [adding, setAdding] = useState(false);
+  const { values, edit } = editor;
+  const done = () => {
+    setAdding(false);
+    // The form that had the cursor is gone.
+    document.getElementById('add-ai')?.focus();
+  };
+
   return (
-    <Screen title="Team" action={<Button onClick={() => run(() => window.harness.refreshAgents())}>Check the AIs again</Button>}>
+    <Screen
+      title="Team"
+      action={
+        <Button id="add-ai" tone="primary" onClick={() => setAdding(!adding)} aria-expanded={adding}>
+          Add an AI
+        </Button>
+      }
+    >
+      {adding && (
+        <Panel>
+          <h2>Add an AI</h2>
+          <p>It only receives text and sends text back. It can never touch your PC.</p>
+          <AgentForm action="Add to the table" onSave={(agent) => window.harness.addCustomAgent(agent)} onDone={done} />
+        </Panel>
+      )}
       <div className={styles.cards}>
         {agents.map((agent) => (
-          <AgentCard key={agent.profile.id} agent={agent} tokens={usage[agent.profile.id]?.tokens ?? 0} />
+          <AgentCard key={agent.profile.id} agent={agent} settings={values} onEdit={edit} />
         ))}
       </div>
-      <AddAgentForm focus={focusAddForm} />
-      <RoleList roles={draft.values.roles} agents={agents} onChange={(roles) => draft.edit({ roles })} />
-      <div className={styles.project}>
-        <ProjectFolder path={settings.projectDir} />
-        <BriefAndLimits draft={draft} />
-      </div>
-      <SaveBar draft={draft} />
+      <RoleList roles={values.roles} agents={agents} onChange={(roles) => edit({ roles })} />
     </Screen>
   );
 }

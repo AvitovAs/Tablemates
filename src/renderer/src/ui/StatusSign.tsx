@@ -1,6 +1,6 @@
 import styles from './StatusSign.module.css';
 
-export type SignState = 'thinking' | 'waiting' | 'done' | 'failed' | 'unknown';
+type SignState = 'thinking' | 'waiting' | 'done' | 'failed' | 'unknown';
 
 export const SIGN_WORDS: Record<SignState, string> = {
   thinking: 'Working',

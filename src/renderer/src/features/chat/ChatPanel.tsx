@@ -1,64 +1,106 @@
-import { EXECUTOR_AGENT, type AgentInfo } from '@shared/agents';
+import { useState } from 'react';
+import type { AgentInfo } from '@shared/agents';
+import type { ChatMessage, Question } from '@shared/events';
 import type { RoomState } from '@shared/room-state';
-import { useWho } from '../../app/agents-context';
+import { withFirst } from '@shared/settings';
+import type { SettingsEditor } from '../../app/use-settings-editor';
 import { Button } from '../../ui/Button';
 import { useRun } from '../../ui/Toasts';
-import { ApprovalCard } from '../approvals/ApprovalCard';
+import { ApprovalCard } from './ApprovalCard';
 import { Composer } from './Composer';
+import { focusMessage } from './focus-message';
+import { LeadPicker } from './LeadPicker';
 import { MessageList } from './MessageList';
+import { ProjectPicker } from './ProjectPicker';
 import { QuestionCard } from './QuestionCard';
 import { useAnswering } from './use-answering';
+import { useNextMessage } from './use-next-message';
 import styles from './ChatPanel.module.css';
 
 interface Props {
   room: RoomState;
   agents: AgentInfo[];
   running: boolean;
+  /** What each folder was first used for. */
+  projectTopics: Record<string, string>;
+  editor: SettingsEditor;
   onClose?: () => void;
 }
 
-export function ChatPanel({ room, agents, running, onClose }: Props) {
-  const who = useWho();
-  const run = useRun();
-  const { target, choose, skip } = useAnswering(room.questions);
-  const example = agents.find((a) => a.profile.id !== EXECUTOR_AGENT)?.profile.name ?? 'Claude';
-  const blocked =
-    running && !target
-      ? room.questions.length
-        ? 'Choose a question to answer, or stop this request.'
-        : 'One request at a time. Wait for this one to finish, or stop it.'
-      : undefined;
+const STARTERS = ['Make a web page that splits a restaurant bill', 'Make a quiz about Dana, who is always late'];
 
-  const answer = (questionId: string, text: string) => run(() => window.harness.answerQuestion(questionId, text));
-  const send = (text: string) => (target ? answer(target.id, text) : run(() => window.harness.send(text)));
+const SURPRISES = [
+  'Make a memory card game with emoji',
+  'Make a wheel that decides what we eat tonight',
+  'Make a birthday page for a friend, with a countdown and confetti',
+  'Make a page that turns my name into a colourful pattern',
+  'Make a quiz about space with ten questions',
+  'Make a drum machine I can play with my keyboard',
+];
+
+/** An open question has its own card, so it is not shown in the messages as well. */
+function isAbout(message: ChatMessage, question: Question): boolean {
+  return message.requestId === question.requestId && message.from === question.agentId && message.text === question.text;
+}
+
+export function ChatPanel({ room, agents, running, projectTopics, editor, onClose }: Props) {
+  const run = useRun();
+  const [refill, setRefill] = useState<{ text: string }>();
+  const { roles, projectDir, recentProjects } = editor.values;
+  const { target, choose, skip, keepWriting } = useAnswering(room.questions);
+
+  /** The pressed button disappears, so the cursor goes to the message box. */
+  const focusAfter = async (done: Promise<boolean>) => {
+    const ok = await done;
+    if (ok) focusMessage();
+    return ok;
+  };
+
+  const send = (text: string) =>
+    run(async () => {
+      await editor.flush();
+      await window.harness.send(text);
+    });
+  const answer = (questionId: string, text: string) => focusAfter(run(() => window.harness.answerQuestion(questionId, text)));
+  const ended = room.requests.at(-1)?.outcome;
+  const next = useNextMessage(projectDir ?? '', room, running, send);
+
+  const submit = async (text: string) => {
+    if (target) return answer(target.id, text);
+    if (!projectDir) {
+      document.getElementById('choose-folder')?.focus();
+      return false;
+    }
+    if (!running) return send(text);
+    next.hold(text);
+    return true;
+  };
 
   return (
     <section className={styles.chat} aria-label="Team chat">
       <header className={styles.header}>
-        <div>
-          <h2>Team chat</h2>
-          <p>
-            {who(EXECUTOR_AGENT).name} picks who does each job. Start with @{example} to choose yourself.
-          </p>
-        </div>
+        <h2 className="sr-only">Team chat</h2>
+        <LeadPicker lead={roles.lead.agents[0]} agents={agents} disabled={running} onChange={(id) => editor.edit({ roles: { ...roles, lead: { ...roles.lead, agents: withFirst(roles.lead.agents, id) } } })} />
+        <ProjectPicker projectDir={projectDir} recent={recentProjects} topics={projectTopics} disabled={running} />
         {onClose && (
           <Button small onClick={onClose}>
             Close
           </Button>
         )}
       </header>
-      <MessageList messages={room.messages} />
+      <MessageList room={room} projectDir={projectDir} onRetry={(text) => setRefill({ text })} hidden={(m) => room.questions.some((q) => isAbout(m, q))} />
       <div className={styles.bottom}>
         {(room.approvals.length > 0 || room.questions.length > 0) && (
           <div className={styles.needsYou}>
             {room.approvals.map((approval) => (
-              <ApprovalCard key={approval.id} approval={approval} compact />
+              <ApprovalCard key={approval.id} approval={approval} />
             ))}
             {room.questions.map((question) => (
               <QuestionCard
                 key={question.id}
                 question={question}
                 answering={question.id === target?.id}
+                several={room.questions.length > 1 || question.id !== target?.id}
                 onChoose={() => choose(question.id)}
                 onSkip={() => skip(question.id)}
                 onAnswer={(text) => answer(question.id, text)}
@@ -66,19 +108,33 @@ export function ChatPanel({ room, agents, running, onClose }: Props) {
             ))}
           </div>
         )}
-        {running && (
-          <div className={styles.hint}>
-            <p>{blocked ?? 'Your next message is the answer.'}</p>
-            <Button small tone="dark" onClick={() => run(() => window.harness.stop())}>
-              Stop
+        {next.text && (
+          <div className={styles.next}>
+            <p dir="auto" title={next.text}>
+              <strong>Next:</strong> <bdi>{next.text}</bdi>
+            </p>
+            {!running && (
+              <Button small tone="primary" onClick={next.sendNow}>
+                Send
+              </Button>
+            )}
+            <Button small onClick={next.drop}>
+              Remove
             </Button>
           </div>
         )}
         <Composer
+          project={projectDir ?? ''}
+          answering={target?.id}
+          refill={refill}
           names={agents.map((a) => a.profile.name)}
-          placeholder={target ? 'Type your answer' : 'Message the team'}
-          blocked={blocked}
-          onSend={send}
+          placeholder={target ? 'Type your answer' : running ? "What's next?" : ended === 'done' ? 'What next? Pictures work too' : 'Message the team, or @ one AI'}
+          starters={room.messages.length === 0 && projectDir ? STARTERS : []}
+          surprises={SURPRISES}
+          action={running && !target ? 'Send next' : 'Send'}
+          onStop={running ? () => void focusAfter(run(() => window.harness.stop())) : undefined}
+          onKeepWriting={keepWriting}
+          onSend={submit}
         />
       </div>
     </section>

@@ -4,21 +4,20 @@ import styles from './RoleInstructions.module.css';
 
 export function RoleInstructions({ role, value, onChange }: { role: RoleDefinition; value: string; onChange: (next: string) => void }) {
   return (
-    <details className={styles.details}>
-      <summary>Instructions</summary>
+    <div className={styles.details}>
+      <strong>Instructions</strong>
       <textarea
         aria-label={`Instructions for ${role.name}`}
-        rows={5}
+        rows={2}
         dir="auto"
         value={value}
-        readOnly={Boolean(role.lockedTo)}
         onChange={(event) => onChange(event.target.value)}
       />
-      {!role.lockedTo && (
-        <Button small disabled={value === role.instructions} onClick={() => onChange(role.instructions)}>
+      {value !== role.instructions && (
+        <Button small onClick={() => onChange(role.instructions)}>
           Reset to default
         </Button>
       )}
-    </details>
+    </div>
   );
 }

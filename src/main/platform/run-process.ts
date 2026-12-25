@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { createLineSplitter } from './line-splitter';
 import { containProcess } from './process-job';
 
-export interface RunOptions {
+interface RunOptions {
   program: string;
   args: string[];
   cwd?: string;

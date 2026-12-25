@@ -13,10 +13,12 @@ export interface PlanContext {
   roles: Settings['roles'];
   agents: AgentInfo[];
   requestId: string;
+  /** Ids of earlier finished tasks. */
+  earlier?: string[];
   newId?: () => string;
 }
 
-export type CheckedPlan = { ok: true; tasks: Task[]; warnings: string[] } | { ok: false; problems: string[] };
+type CheckedPlan = { ok: true; tasks: Task[]; warnings: string[] } | { ok: false; problems: string[] };
 
 const MAX_IN_GROUP = 3;
 
@@ -35,6 +37,7 @@ export function checkPlan(jobs: Job[], context: PlanContext): CheckedPlan {
     const role = job.role as Task['role'];
     const { mode, agents } = team(job, context);
     const dependsOn = [...new Set([...job.dependsOn, ...(job.reviews ? [job.reviews] : [])])];
+    const uses = (job.uses ?? []).filter((id) => context.earlier?.includes(id));
     return {
       id: realId(job.id),
       requestId: context.requestId,
@@ -46,6 +49,8 @@ export function checkPlan(jobs: Job[], context: PlanContext): CheckedPlan {
       dependsOn: dependsOn.map(realId),
       ...(job.reviews ? { reviews: realId(job.reviews) } : {}),
       files: job.files,
+      // One that is not there is left out, because the job can still be done.
+      ...(uses.length ? { uses } : {}),
     };
   });
   const warnings = pickReviewers(tasks);

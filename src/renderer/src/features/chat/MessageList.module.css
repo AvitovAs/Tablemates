@@ -19,3 +19,7 @@
 .empty {
   color: var(--ink-soft);
 }
+
+.retry {
+  align-self: flex-start;
+}

@@ -14,6 +14,7 @@ export function stoppableProcess(signal: AbortSignal, keeper?: JobKeeper) {
   let job: ProcessJob | undefined;
   let exited: Promise<unknown> = Promise.resolve();
   let stopping: Promise<void> | undefined;
+  let startError: Error | undefined;
 
   const stop = () => {
     // The processes go first: the SDK's abort ends only Claude itself.
@@ -24,6 +25,9 @@ export function stoppableProcess(signal: AbortSignal, keeper?: JobKeeper) {
   const spawnClaudeCodeProcess: NonNullable<Options['spawnClaudeCodeProcess']> = ({ command, args, cwd, env }) => {
     const child = spawn(command, args, { cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
     exited = new Promise((resolve) => child.on('exit', resolve).on('error', resolve));
+    child.on('error', (error: NodeJS.ErrnoException) => {
+      if (error.syscall?.startsWith('spawn')) startError = error;
+    });
     job = containProcess(child, keeper);
     return {
       // Claude runs nothing before it has its prompt, so it is watched before its first command.
@@ -44,6 +48,8 @@ export function stoppableProcess(signal: AbortSignal, keeper?: JobKeeper) {
 
   return {
     options: { abortController, spawnClaudeCodeProcess },
+    /** Set when Windows could not start Claude's program. */
+    startError: () => startError,
     /** Ends what the turn's commands left running. Settles when nothing of the turn runs any more. */
     async release(): Promise<void> {
       await Promise.race([exited, sleep(EXIT_MS, undefined, { ref: false })]);

@@ -1,6 +1,5 @@
-import { EXECUTOR_AGENT, type AgentId, type AgentInfo } from '@shared/agents';
-import type { AgentState } from '@shared/events';
-import type { SeatView } from '@shared/room-state';
+import type { AgentId, AgentInfo } from '@shared/agents';
+import { seatOf, type RoomState, type SeatView } from '@shared/room-state';
 import { ROLES } from '@shared/roles';
 import type { Settings } from '@shared/settings';
 
@@ -8,27 +7,36 @@ import type { Settings } from '@shared/settings';
 
 const NARROWEST_SEAT = 150;
 
-/** Splits the seats into rows that fit the width, as evenly as possible. Claude sits in the middle of the first. */
-export function tableRows(agents: AgentInfo[], width: number): { columns: number; rows: AgentInfo[][] } {
+/** Splits the seats into rows that fit the width, as evenly as possible. The Lead sits in the middle of the first. */
+export function tableRows(agents: AgentInfo[], width: number, leadId: AgentId | undefined): { columns: number; rows: AgentInfo[][] } {
   const fits = Math.max(2, Math.floor(width / NARROWEST_SEAT));
   const columns = Math.max(1, Math.ceil(agents.length / Math.ceil(agents.length / fits)));
 
-  const seats = agents.filter((a) => a.profile.id !== EXECUTOR_AGENT);
-  const claude = agents.find((a) => a.profile.id === EXECUTOR_AGENT);
-  if (claude) seats.splice(Math.floor((columns - 1) / 2), 0, claude);
+  const seats = agents.filter((a) => a.profile.id !== leadId);
+  const lead = agents.find((a) => a.profile.id === leadId);
+  if (lead) seats.splice(Math.floor((columns - 1) / 2), 0, lead);
 
   const rows: AgentInfo[][] = [];
   for (let start = 0; start < seats.length; start += columns) rows.push(seats.slice(start, start + columns));
   return { columns, rows };
 }
 
-/** A waiting helper makes the whole seat wait, so you cannot miss it. */
-export function shownState(seat: SeatView): AgentState {
-  return seat.helpers.some((h) => h.state === 'waiting') ? 'waiting' : seat.state;
+/** What one seat shows. A turn that ended is only "Finished" when no job is left for that AI. */
+export function shownSeat(room: RoomState, agentId: AgentId): SeatView {
+  const seat = seatOf(room, agentId);
+  // A waiting helper makes the whole seat wait, so you cannot miss it.
+  if (seat.helpers.some((h) => h.state === 'waiting')) return { ...seat, state: 'waiting' };
+  if (seat.state !== 'done') return seat;
+
+  const request = room.requests.at(-1);
+  const hasMore = room.tasks.some((t) => t.requestId === request?.id && t.agents.includes(agentId) && !t.finishedAt);
+  if (hasMore) return { ...seat, state: 'idle', text: 'Next job is coming' };
+  return request?.outcome === 'stopped' ? { ...seat, state: 'idle', text: 'Ready' } : seat;
 }
 
 export function sleepReason(agent: AgentInfo): string {
-  return agent.health.state === 'ready' ? 'Lock test needed' : agent.health.detail;
+  if (agent.health.state !== 'ready') return agent.health.detail;
+  return agent.lockTest === 'testing' ? 'Taking its safety test…' : 'Safety test needed';
 }
 
 export function rolesHeld(agentId: AgentId, roles: Settings['roles']): string {

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+/** In a window this narrow the chat is a drawer that starts closed. */
+export const CHAT_HIDDEN = '(max-width: 999px)';
+
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {

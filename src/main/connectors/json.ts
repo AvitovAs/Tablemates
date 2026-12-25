@@ -23,6 +23,11 @@ export function parseJson(text: string): unknown {
   }
 }
 
+/** The object in an answer. An AI without a schema option often puts a code block or a sentence around it. */
+export function jsonIn(answer: string): unknown {
+  return parseJson(answer.slice(answer.indexOf('{'), answer.lastIndexOf('}') + 1));
+}
+
 /** The first line of a text, cut to a length that fits in a speech bubble. */
 export function shortText(text: string, limit = 80): string {
   const line = text.trim().split(/\r?\n/)[0] ?? '';

@@ -11,10 +11,6 @@
   filter: brightness(0.93);
 }
 
-.button:disabled {
-  opacity: 0.5;
-}
-
 .small {
   min-height: 34px;
   padding: 0 14px;
@@ -27,7 +23,7 @@
 }
 
 .dark {
-  background: var(--ink);
+  background: var(--dark);
   color: var(--white);
 }
 
@@ -38,10 +34,16 @@
 
 .waiting {
   background: var(--waiting);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .danger {
   background: var(--failed-soft);
   color: var(--failed-text);
+}
+
+/* Last, so that it wins over the tones: a coloured button can always be pressed. */
+.button:disabled {
+  background: var(--panel);
+  color: var(--ink-soft);
 }

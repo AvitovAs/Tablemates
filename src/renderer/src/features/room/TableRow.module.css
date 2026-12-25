@@ -25,7 +25,7 @@
   margin: -18px 0 26px;
   padding: 16px 3% 10px;
   border-radius: 46px 46px 70px 70px;
-  background: var(--white);
+  background: var(--surface);
   box-shadow: 0 18px 0 var(--furniture-edge);
 }
 

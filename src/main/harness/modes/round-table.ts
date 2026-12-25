@@ -1,40 +1,24 @@
 import { discussPrompt, jointPrompt, material, positionPrompt } from '../prompts';
-import { parseAgreed } from '../protocol';
 import { clip } from '../text';
-import { askAll, overview, picked, type Answer, type Mode, type ModeWork } from './mode';
+import { askAll, type Answer, type Mode, type ModeWork } from './mode';
 
-/** All give a position, discuss until they agree or the rounds run out, and one writes the answer. */
+/** All give a position, answer each other once, and one writes the joint answer. More rounds cost much and change little. */
 export const roundTable: Mode = async (work) => {
-  const seats = [...Array(work.seats).keys()];
-  let latest = await askAll(work, seats, () => positionPrompt(work.context), 'Forming a view');
+  const first = await askAll(work, [...Array(work.seats).keys()], () => positionPrompt(work.context), 'Forming a view');
+  first.forEach(work.post);
+  const [[writer, only] = []] = first;
+  if (writer === undefined || !only) throw new Error('Nobody answered.');
+  if (first.size === 1) return only;
+
+  const prompt = (seat: number) => {
+    const others = [...first].filter(([other]) => other !== seat).map(([, answer]) => quoted(work, answer));
+    return discussPrompt(work.context, first.get(seat)?.text ?? '', others);
+  };
+  const latest = await askAll(work, [...first.keys()], prompt, 'Discussing');
   latest.forEach(work.post);
-  let agreed = latest.size < 2;
 
-  for (let round = 0; round < work.rounds && !agreed; round++) {
-    const before = latest;
-    const prompt = (seat: number) => {
-      const others = [...before].filter(([other]) => other !== seat).map(([, answer]) => quoted(work, answer));
-      return discussPrompt(work.context, before.get(seat)?.text ?? '', others);
-    };
-    latest = await askAll(work, [...before.keys()], prompt, 'Discussing');
-    latest.forEach(work.post);
-    agreed = [...latest.values()].every((a) => parseAgreed(a.text) === true);
-  }
-
-  const answers = [...latest.values()];
-  let userSays: string | undefined;
-  if (!agreed) {
-    const question = 'The AIs did not agree. Which position should we take?';
-    const names = answers.map((a) => work.nameOf(a.agentId));
-    const first = answers[0]?.agentId ?? '';
-    userSays = await work.askUser(first, `${question}\n\n${overview(work, answers)}`, names, question);
-    const chosen = picked(work, answers, userSays);
-    if (chosen) return chosen;
-  }
-
-  const [writer = 0] = latest.keys();
-  const positions = answers.map((a) => quoted(work, a));
-  const joint = await work.ask(writer, jointPrompt(work.context, positions, userSays), 'Writing the joint answer');
+  const positions = [...latest.values()].map((a) => quoted(work, a));
+  const joint = await work.ask([...latest.keys()][0] ?? writer, jointPrompt(work.context, positions), 'Writing the joint answer');
   work.post(joint);
   return joint;
 };

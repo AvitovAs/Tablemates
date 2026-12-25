@@ -1,11 +1,12 @@
 .toast {
-  inset: auto auto 20px 50%;
+  /* High enough to leave the button at the bottom of a narrow window free. */
+  inset: auto auto 96px 50%;
   max-width: min(480px, calc(100vw - 32px));
   margin: 0;
   padding: 12px 14px 12px 18px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--ink);
+  background: var(--dark);
   color: var(--white);
   font-weight: 700;
   transform: translateX(-50%);

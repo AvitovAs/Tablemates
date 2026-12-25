@@ -3,8 +3,9 @@ import type { RequestOutcome } from '@shared/events';
 import type { Task } from '@shared/tasks';
 import { createAgentCaller } from './agent-caller';
 import { createAsk } from './ask-agent';
-import { askLead, type Planned } from './lead';
+import { askLead, recentChat, type Planned } from './lead';
 import { mentionTask, type Mention } from './mention';
+import { listProjectFiles } from './project-files';
 import { report } from './report';
 import type { Run } from './run';
 import { schedule } from './scheduler';
@@ -16,7 +17,7 @@ export async function runRequest(run: Run, request: string, mention: Mention | n
   const caller = createAgentCaller(run);
   const { tasks, warnings, byLead }: Planned = mention
     ? {
-        tasks: [mentionTask(mention, run.deps.getSettings().roles, run.requestId, randomUUID())],
+        tasks: [mentionTask(mention, run.deps.getSettings().roles, run.requestId, randomUUID(), listProjectFiles(run.projectDir))],
         warnings: [],
         byLead: false,
       }
@@ -26,7 +27,7 @@ export async function runRequest(run: Run, request: string, mention: Mention | n
   run.deps.emit({ type: 'plan.made', requestId: run.requestId, tasks: tasks.map((t) => ({ ...t })) });
   warnings.forEach((warning) => run.say('harness', warning));
 
-  const work: Work = { run, caller, ask: createAsk(run, caller), request, tasks, results: new Map() };
+  const work: Work = { run, caller, ask: createAsk(run, caller), request, tasks, results: new Map(), chat: mention ? recentChat(run) : [] };
   const succeeded = await schedule({
     tasks,
     agentsFor: (task) => busyFor(tasks, task),

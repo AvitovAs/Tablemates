@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, sep } from 'node:path';
 
 /** Windows cannot start a program from inside app.asar, so packaged programs live in app.asar.unpacked. */
-export function unpackedPath(path: string): string {
+function unpackedPath(path: string): string {
   return path.replace(`app.asar${sep}`, `app.asar.unpacked${sep}`);
 }
 

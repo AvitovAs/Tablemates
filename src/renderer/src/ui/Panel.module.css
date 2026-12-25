@@ -6,6 +6,6 @@
   margin-bottom: 8px;
   padding: 18px 20px;
   border-radius: var(--radius-big);
-  background: var(--white);
+  background: var(--surface);
   box-shadow: var(--shadow-furniture);
 }

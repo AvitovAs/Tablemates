@@ -1,7 +1,7 @@
 import type { Authorize } from '../../gate/gate';
-import type { ToolCall } from '../../gate/policy';
+import { HELPER_TOOLS, type ToolCall } from '../../gate/policy';
 
-export type Decision = Awaited<ReturnType<Authorize>>;
+type Decision = Awaited<ReturnType<Authorize>>;
 
 export interface ToolGuard {
   /** Asked before every tool call, including those made by helpers. */
@@ -9,8 +9,6 @@ export interface ToolGuard {
   /** The helper for this call has been counted elsewhere, or will never run. */
   settled(toolUseId: string): void;
 }
-
-export const HELPER_TOOLS = ['Agent', 'Task'];
 
 /** The SDK's own tool for answering in a schema. It only returns data. */
 export const ANSWER_TOOL = 'StructuredOutput';

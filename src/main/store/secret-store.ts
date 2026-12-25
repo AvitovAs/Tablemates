@@ -1,12 +1,12 @@
 import { openJsonFile } from './json-file';
 
 /** Encrypts with a key that stays on this PC. The app passes in Windows' own protection. */
-export interface Cipher {
+interface Cipher {
   encrypt(text: string): string;
   decrypt(text: string): string;
 }
 
-export interface SecretStore {
+interface SecretStore {
   get(id: string): string | undefined;
   set(id: string, value: string): void;
   remove(id: string): void;

@@ -4,7 +4,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-big);
-  background: var(--white);
+  background: var(--surface);
   color: var(--ink);
 }
 

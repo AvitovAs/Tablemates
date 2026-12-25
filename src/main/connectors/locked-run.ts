@@ -1,12 +1,13 @@
 import { runProcess, type ProcessExit } from '../platform/run-process';
-import { ConnectorError, type Turn, type TurnResult } from './connector';
-import { errorFromMessage, stoppedError } from './errors';
+import { ConnectorError, stoppedError, type Turn, type TurnResult } from './connector';
+import { errorFromMessage } from './errors';
+import { startProblem } from './start-problem';
 import { parseJson } from './json';
 import type { ParsedLine } from './parsed-line';
 import { createSilenceWatch, SILENCE_LIMIT_MS, silentError } from './silence-watch';
 import { createTranscript } from './transcript';
 
-export interface LockedRun {
+interface LockedRun {
   /** The AI's name, for error messages. */
   name: string;
   program: string;
@@ -67,9 +68,8 @@ async function start(run: LockedRun, listeners: Listeners): Promise<ProcessExit>
   try {
     return await runProcess({ program, args, cwd, stdin, ...listeners });
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      throw new ConnectorError('missing', `${run.name} is not installed: ${program}`);
-    }
-    throw error;
+    const { code, syscall } = error as NodeJS.ErrnoException;
+    if (!syscall?.startsWith('spawn')) throw error;
+    throw new ConnectorError(code === 'ENOENT' ? 'missing' : 'failed', startProblem(run.name, error));
   }
 }

@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { EventRecord, HarnessEvent } from '@shared/events';
 
 /** Every event, saved in order. This file is the app's whole history. */
-export interface EventLog {
+interface EventLog {
   append(event: HarnessEvent): EventRecord;
   all(): EventRecord[];
   close(): void;

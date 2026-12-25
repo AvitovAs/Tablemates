@@ -6,12 +6,23 @@ export function formatDuration(ms: number): string {
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-export function formatTokens(tokens: number): string {
-  return `${tokens.toLocaleString('en-US')} tokens`;
+/** The last part of a path. */
+export function folderName(path: string): string {
+  return path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 }
 
-export function formatCost(usd: number): string {
-  return usd < 0.01 ? 'under $0.01' : `about $${usd.toFixed(2)}`;
+/** Folders this app made are only numbered, so what they are for comes first. */
+export function projectName(path: string, topic?: string): string {
+  const name = folderName(path);
+  return topic && /^Project \d+$/.test(name) ? `${topic} (${name})` : name;
+}
+
+export function countFiles(count: number): string {
+  return count === 1 ? '1 file' : `${count} files`;
+}
+
+export function formatTokens(tokens: number): string {
+  return `${tokens.toLocaleString('en-US')} tokens`;
 }
 
 export function formatTime(iso: string): string {

@@ -26,7 +26,7 @@ async function runCodex(workDir: string, turn: Turn): Promise<TurnResult> {
     return await runLocked({
       name: codexProfile.name,
       program,
-      args: codexArgs(schema?.path),
+      args: codexArgs({ schemaFile: schema?.path, model: turn.model }),
       cwd: folder.dir,
       stdin: `${turn.system}\n\n${turn.prompt}`,
       turn,

@@ -1,10 +1,14 @@
 # Tablemates
 
-A Windows desktop app that puts several AIs around one conference table. You write what you want in one chat. Claude decides who does each job, and you watch the work move between them.
+**Ask once. Claude, ChatGPT and Gemini do the work together, and you watch.**
 
-**Claude is the only AI that can run commands or change files on your PC.** ChatGPT, Antigravity and any AI you add later only send text, which Claude checks and applies.
+![The three AIs at their table, with a finished birthday page in the chat](docs/tablemates.png)
 
-The app has no server, and everything it saves stays on your PC. The AIs themselves run at their companies, so they receive the text they need for each job.
+You write what you want in one chat. The AI you choose as the lead decides who does each job. One writes, one builds, one checks, and you see the work move between them.
+
+**Claude is the only AI that can run commands or change files on your PC.** The others only send text, which Claude checks and applies.
+
+It is free and runs on Windows 11 with the AI plans you already have. You need a paid Claude plan. ChatGPT and Google's Antigravity are optional: each adds one more AI to the table.
 
 ## Install it
 
@@ -12,16 +16,14 @@ You need:
 
 - Windows 11 (64-bit) and about 2 GB of free space
 - An internet connection
-- An account for each AI you want to use: a Claude plan that includes Claude Code, a ChatGPT account with Codex, and a Google account for Antigravity. No API keys
+- A paid Claude plan. A ChatGPT account and a Google account are optional
 
-Only Claude is required. The others can wait.
-
-1. Download **Tablemates Setup** from [Releases](https://github.com/AvitovAs/Tablemates/releases) and run it. If there is no download yet, [run it from the source code](#run-it-from-the-source-code) instead. Windows may say "Windows protected your PC", because the installer is not signed. If you trust where you got it, choose **More info**, then **Run anyway**.
+1. Download **Tablemates Setup** from [Releases](https://github.com/AvitovAs/Tablemates/releases) and run it. If there is no download yet, come back soon, or [run it from the source code](#run-it-from-the-source-code) if you are used to a terminal. Windows may say "Windows protected your PC", because the installer is not signed. If you trust where you got it, choose **More info**, then **Run anyway**. Without that button, Smart App Control is on, and this version cannot be installed on that PC.
 2. On the last page, choose whether you want a desktop icon. Leave **Set up the AIs** ticked and press **Finish**. The setup window opens and checks this PC:
 
    | It checks | If it is missing |
    | --- | --- |
-   | Git, for Undo and Claude's commands | Offers to install it from its maker |
+   | Git, a free helper program. Undo needs it, and so does Claude to test its work | Offers to install it from its maker |
    | Antigravity's program | Offers to install it from Google |
    | Claude's and ChatGPT's programs | Nothing to do, they come with the app |
    | Whether you are signed in to each AI | Opens that sign-in, in your browser or its own window |
@@ -32,38 +34,35 @@ To run the checks again, open **Tablemates Setup** in the Start menu. It skips w
 
 ## First use
 
-1. **Choose a project folder.** Claude works in this folder without asking, so start with a new, empty one.
-2. **Open Team and run the lock test** for ChatGPT and Antigravity. Each is told to break its lock, and the app checks that it could not. It gets no work until it passes.
+1. **Choose where the team works.** The app can make a new folder for you, or you can pick one you have. Claude works in that folder without asking.
+2. **Wait a minute or two.** The app checks that ChatGPT and Antigravity cannot touch your files. It starts by itself and uses a little of their plans.
 3. **Write in the team chat.** For example:
 
-   > Make a web page that converts Celsius to Fahrenheit. ChatGPT writes it, Claude saves it, Antigravity reviews it.
+   > Make a funny quiz about my friend Dana. She loves cats, hates coriander and is always late. Five questions, then a big score card.
+
+4. **Press Open it** on the green card when it says Ready. Want a change? Write it in the chat, or paste a picture of what you mean.
 
 ## What you can use it for
 
 | You want to | Write something like |
 | --- | --- |
-| Build a small tool | "Build a command-line habit tracker with tests. ChatGPT plans, Claude builds, Antigravity reviews the code" |
-| Fix a bug | "The total is wrong when the cart is empty. Find out why, fix it and add a test" |
-| Get several opinions | "Compare: how should I store the user settings?" |
-| Settle a design question | "Discuss as a round table whether we need a database" |
+| Make something small | "Make a memory card game with emoji. ChatGPT plans, Claude builds, Antigravity checks it" |
+| Fix a bug | "The total is wrong when the cart is empty. Find out why and fix it" |
+| Get several opinions | "Compare: three ideas for a birthday party for ten people" |
+| Let them discuss a choice | "Discuss as a round table: a weekend in Rome or in Athens?" |
 | Ask one AI | "@ChatGPT explain this error" |
 
-## What it can do
+## Good to know
 
-- **Live room.** See which AI is working, what it is doing, and each piece of work as it is passed on.
-- **Review loop.** A reviewer's fixes go back to the AI that did the work, until the reviewer approves or you decide.
-- **Swappable roles.** On the Team screen, choose who plans, codes and reviews, and who takes over if an AI fails or reaches its limit. Lead and Executor always stay with Claude.
-- **Four ways to work together.** Relay, pair, compare and round table.
-- **Approvals.** Claude asks before it runs an unfamiliar command or touches anything outside the project.
-- **Stop and Undo.** Stop ends every AI at once. Undo puts back the files that a task changed.
-- **History.** Replay any request step by step.
-- **More AIs.** Add another one through its text API, including models that run on your own PC.
+- **Checked work.** What the reviewer finds goes back to be fixed. The result card shows which tests really ran.
+- **You stay in charge.** Claude asks before it runs an unfamiliar command or leaves the project folder. Stop ends all work, and Undo puts the files back.
+- **Your team.** Choose who leads, plans, codes and reviews, pick their models, or add another AI, even one that runs on your own PC.
 
-The [user guide](docs/USER_GUIDE.md) explains each of these, what it costs, what leaves your PC, and what to do when something goes wrong.
+The [user guide](docs/USER_GUIDE.md) explains the rest: every feature, what it costs, what leaves your PC, and what to do when something goes wrong.
 
 ## Run it from the source code
 
-You also need [Node.js](https://nodejs.org) 24 or newer.
+You also need [Node.js](https://nodejs.org) 24 or newer. Press **Code**, then **Download ZIP** on this page, unpack it, and open a terminal in that folder.
 
 ```powershell
 npm install

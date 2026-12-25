@@ -1,0 +1,32 @@
+.files {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files li {
+  padding-inline-start: 14px;
+}
+
+.files summary {
+  font-weight: 400;
+}
+
+.files pre {
+  display: grid;
+  /* Every line is as wide as the longest one. */
+  grid-template-columns: minmax(max-content, 1fr);
+  max-height: 320px;
+  margin: 4px 0 8px;
+  white-space: pre;
+  overflow: auto;
+  overflow-wrap: normal;
+}
+
+.added {
+  background: rgb(46 160 67 / 35%);
+}
+
+.removed {
+  background: rgb(248 81 73 / 35%);
+}

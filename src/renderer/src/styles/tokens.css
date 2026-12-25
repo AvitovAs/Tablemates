@@ -1,28 +1,36 @@
-/* Every colour, size and font in the app. Change the look here. */
+/* Every colour, size and font in the app. Change the look here. The second colour of a pair is for dark mode. */
 :root {
-  --wall: #1f3268;
-  --floor: #14224b;
+  color-scheme: light dark;
+  --wall: light-dark(#1f3268, #151e3a);
+  --floor: light-dark(#14224b, #0d142a);
   /* Text and lines straight on the wall or the floor. */
   --on-wall: #ffffff;
-  --ink: #16213f;
-  --ink-soft: #4d5a80;
+  --ink: light-dark(#16213f, #e9eefc);
+  --ink-soft: light-dark(#4d5a80, #a9b6d9);
   --white: #ffffff;
-  --panel: #f1f4fd;
-  --line: #e2e8f7;
-  --furniture-edge: #9fb4e6;
+  /* Cards, the table and the boxes you type in. */
+  --surface: light-dark(#ffffff, #253159);
+  /* Dark in both modes: code, short messages and the Stop button. */
+  --dark: light-dark(#16213f, #0a1022);
+  /* Text on yellow and orange, which stay bright in both modes. */
+  --on-bright: #16213f;
+  --panel: light-dark(#f1f4fd, #323e6c);
+  --line: light-dark(#e2e8f7, #455184);
+  --furniture-edge: light-dark(#9fb4e6, #5669a8);
   --input-line: #7383ad;
-  --accent: #5b2bd9;
-  --accent-soft: #e6dcff;
+  --accent: light-dark(#5b2bd9, #7a50f5);
+  --accent-text: light-dark(#5b2bd9, #bca8ff);
+  --accent-soft: light-dark(#e6dcff, #4b3f91);
   --waiting: #ff8a00;
-  --waiting-soft: #ffe3c2;
+  --waiting-soft: light-dark(#ffe3c2, #54391a);
   --done: #12a150;
-  --done-text: #0a6b35;
+  --done-text: light-dark(#0a6b35, #74e0a2);
   --failed: #d22748;
-  --failed-text: #a8143a;
-  --failed-soft: #ffe1e7;
+  --failed-text: light-dark(#a8143a, #ffa9ba);
+  --failed-soft: light-dark(#ffe1e7, #5b2136);
   --unknown: #7383ad;
   --paper: #ffe45c;
-  --chair: #5a76bd;
+  --chair: light-dark(#5a76bd, #3b4d86);
   --pupil: #0f1830;
   --screen: #0b1431;
   --screen-edge: #6f8bd6;
@@ -48,6 +56,15 @@
   --character-size: 170px;
   --bubble-space: 112px;
   --bubble-size: 88px;
+}
+
+/* Large text, from the Settings screen. */
+:root[data-text='large'] {
+  --text-small: 16.5px;
+  --text-body: 19px;
+  --text-title: 27px;
+  --nav-width: 104px;
+  --chat-width: clamp(380px, 32vw, 520px);
 }
 
 @media (max-height: 800px) {

@@ -6,7 +6,7 @@ export const LOCKED_SETTINGS = {
   toolPermission: 'strict',
 };
 
-export interface AgyFiles {
+interface AgyFiles {
   settings: string;
   schema?: string;
 }

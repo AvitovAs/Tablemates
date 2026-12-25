@@ -49,8 +49,8 @@
 
 .waiting {
   background: var(--waiting);
-  color: var(--ink);
-  animation: pulse 1.2s infinite;
+  color: var(--on-bright);
+  animation: pop 0.45s ease-out;
 }
 
 .failed {
@@ -68,7 +68,7 @@
   width: var(--size);
   height: var(--size);
   fill: none;
-  stroke: var(--done);
+  stroke: light-dark(var(--done), var(--done-text));
   stroke-width: 16;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -83,12 +83,6 @@
   }
   30% {
     transform: translateY(-40%);
-  }
-}
-
-@keyframes pulse {
-  50% {
-    transform: scale(1.12);
   }
 }
 

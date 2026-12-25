@@ -16,11 +16,11 @@ async function demoExecute(turn: ExecutorTurn, delayMs: number): Promise<TurnRes
 
   await say('Reading src/app.ts');
   turn.onProgress({ kind: 'helper', helper });
-  await say('Editing src/sign-in.ts');
+  await say('Editing src/example.ts');
   turn.onProgress({ kind: 'helper', helper: { ...helper, state: 'done', text: 'Done' } });
-  await say('Running npm publish');
-  const { allowed } = await turn.authorize({ tool: 'Bash', input: { command: 'npm publish' } });
+  await say('Installing a package');
+  const { allowed } = await turn.authorize({ tool: 'Bash', input: { command: 'npm install dayjs' } });
 
-  const release = allowed ? 'You said yes to the release (this is a demo, so nothing ran).' : 'You said no, so I did not release it.';
-  return { text: `This is a demo: no files were changed. ${release}`, tokens: 2400, costUsd: 0.09 };
+  const answer = allowed ? 'You said yes to installing a package, but nothing ran.' : 'You said no to installing a package, so I went on without it.';
+  return { text: `This is a demo: no files were changed. ${answer}`, tokens: 2400, costUsd: 0.09 };
 }

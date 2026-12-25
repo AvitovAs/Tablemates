@@ -1,5 +1,6 @@
 import { ROLES } from '@shared/roles';
 import { MODES } from '@shared/tasks';
+import { asObject } from '../connectors/json';
 
 /** The shape the Lead answers in, and the careful reading of what it actually sent. */
 
@@ -21,7 +22,7 @@ export const PLAN_SCHEMA: Record<string, unknown> = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'title', 'role', 'instructions', 'mode', 'dependsOn', 'reviews', 'files'],
+        required: ['id', 'title', 'role', 'instructions', 'mode', 'dependsOn', 'reviews', 'files', 'uses'],
         properties: {
           id: text,
           title: text,
@@ -31,6 +32,7 @@ export const PLAN_SCHEMA: Record<string, unknown> = {
           dependsOn: texts,
           reviews: { type: ['string', 'null'] },
           files: texts,
+          uses: texts,
         },
       },
     },
@@ -46,9 +48,11 @@ export interface Job {
   dependsOn: string[];
   reviews: string | null;
   files: string[];
+  /** Results of earlier requests that the job builds on. */
+  uses: string[];
 }
 
-export interface RawPlan {
+interface RawPlan {
   title: string;
   reply: string;
   jobs: Job[];
@@ -77,11 +81,8 @@ function readJob(raw: unknown): Job {
     dependsOn: strings(job.dependsOn, MAX_JOBS, 60),
     reviews: string(job.reviews, 60) || null,
     files: strings(job.files, 20, 260),
+    uses: strings(job.uses, MAX_JOBS, 60),
   };
-}
-
-function asObject(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
 }
 
 function string(value: unknown, max: number): string {

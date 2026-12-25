@@ -1,9 +1,5 @@
 import { ConnectorError } from './connector';
 
-export function stoppedError(): ConnectorError {
-  return new ConnectorError('stopped', 'Stopped');
-}
-
 /** Sorts an error text from a program into the kinds the harness reacts to. */
 export function errorFromMessage(message: string): ConnectorError {
   if (/usage limit|rate.?limit|quota|too many requests|resource.?exhausted|\b429\b/i.test(message)) {

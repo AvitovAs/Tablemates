@@ -13,12 +13,12 @@ export interface ModeWork {
   context: string;
   /** How many AIs are on the task. They are called by their number, the first being 0. */
   seats: number;
-  rounds: number;
   ask(seat: number, prompt: string, step: string): Promise<Answer>;
   /** Shows a contribution in the chat. */
   post(answer: Answer): void;
-  /** `question` is the full card; `chat` is the short line in the chat. */
-  askUser(agentId: AgentId, question: string, options: string[], chat: string): Promise<string>;
+  /** True when another job builds on the answer. */
+  needed: boolean;
+  askUser(agentId: AgentId, question: string, options: string[]): Promise<string>;
   nameOf(agentId: AgentId): string;
 }
 
@@ -48,11 +48,4 @@ export async function askAll(
 export function picked(work: ModeWork, answers: Answer[], choice: string): Answer | undefined {
   const wanted = choice.trim().toLowerCase();
   return answers.find((a) => work.nameOf(a.agentId).toLowerCase() === wanted);
-}
-
-/** Each answer's beginning, for a question card. */
-export function overview(work: ModeWork, answers: Answer[]): string {
-  return answers
-    .map((a) => `${work.nameOf(a.agentId)}: ${a.text.length > 300 ? `${a.text.slice(0, 300).trim()}…` : a.text}`)
-    .join('\n\n');
 }

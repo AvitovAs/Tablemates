@@ -1,7 +1,8 @@
 import type { AgentId } from '@shared/agents';
-import { ConnectorError, type ConnectorErrorCode, type Progress, type Turn, type TurnResult } from '../connectors/connector';
+import { ConnectorError, stoppedError, type ConnectorErrorCode, type Progress, type Turn, type TurnResult } from '../connectors/connector';
+import { isCheck } from '../gate/policy';
 import type { Run } from './run';
-import { messageOf, stopped } from './text';
+import { messageOf } from './text';
 import { createTurnLimit, type TurnLimit } from './turn-limit';
 
 export interface Call {
@@ -12,6 +13,8 @@ export interface Call {
   system: string;
   prompt: string;
   schema?: Record<string, unknown>;
+  /** An AI without tools can ask for project files. */
+  mayAskForFiles?: boolean;
   /** Hands the turn to the AI: a connector for text, the executor for work on the PC. */
   work(turn: Turn): Promise<TurnResult>;
 }
@@ -48,7 +51,7 @@ export function createAgentCaller(run: Run): AgentCaller {
     if (info?.canWork) return bench.get(agentId);
     if (!info) return new ConnectorError('missing', `${agentId} has no seat at the table.`);
     const { state, detail } = info.health;
-    if (state === 'ready') return new ConnectorError('failed', `${info.profile.name} has not passed its lock test.`);
+    if (state === 'ready') return new ConnectorError('failed', `${info.profile.name} has not passed its safety test.`);
     return new ConnectorError(state === 'error' ? 'failed' : state, detail);
   }
 
@@ -56,6 +59,9 @@ export function createAgentCaller(run: Run): AgentCaller {
     if (signal.aborted) return;
     const { agentId, taskId } = call;
     if (progress.kind === 'step') deps.emit({ type: 'agent.step', agentId, taskId, state: 'thinking', text: progress.text });
+    if (progress.kind === 'command' && taskId && isCheck(progress.command)) {
+      deps.emit({ type: 'check.run', taskId, command: progress.command, passed: progress.passed });
+    }
     if (progress.kind === 'helper') deps.emit({ type: 'helper.changed', agentId, helper: progress.helper });
   }
 
@@ -67,24 +73,30 @@ export function createAgentCaller(run: Run): AgentCaller {
         : new ConnectorError('failed', `${run.nameOf(agentId)} ran into a problem: ${messageOf(error)}`);
     if (failure.code === 'stopped' || signal.aborted) {
       run.stop();
-      return stopped();
+      return stoppedError();
     }
     deps.emit({ type: 'agent.step', agentId, taskId, state: 'failed', text: 'Could not finish' });
     if (BENCHING.includes(failure.code)) bench.set(agentId, failure);
     if (failure.code === 'lock-broken') {
       deps.onLockBroken(agentId, failure.message);
       const name = run.nameOf(agentId);
-      run.say('harness', `${name} broke its lock and was stopped. It gets no more work until it passes the lock test again.`);
+      run.say('harness', `${name} broke its lock and was stopped. It gets no more work until it passes the safety test again.`);
     }
     return failure;
   }
 
   async function takeTurn(call: Call): Promise<TurnResult> {
     const { agentId, taskId, step, system, prompt, schema } = call;
-    if (signal.aborted) throw stopped();
-    const unusable = whyNot(agentId);
-    if (unusable) throw unusable;
+    if (signal.aborted) throw stoppedError();
+    const ensureUsable = () => {
+      const problem = whyNot(agentId);
+      if (problem) throw problem;
+    };
+    ensureUsable();
     await limit.take(taskId);
+    // That may have waited for the user, who can change the model meanwhile.
+    ensureUsable();
+    const model = deps.getSettings().models[agentId];
     deps.emit({ type: 'agent.step', agentId, taskId, state: 'thinking', text: step });
     try {
       const result = await call.work({
@@ -92,11 +104,12 @@ export function createAgentCaller(run: Run): AgentCaller {
         prompt,
         schema,
         signal,
+        model,
         maxCostUsd: deps.getSettings().limits.claudeUsdPerTurn,
         onProgress: (progress) => report(call, progress),
       });
-      deps.emit({ type: 'usage.added', agentId, taskId, tokens: result.tokens, costUsd: result.costUsd });
-      if (signal.aborted) throw stopped();
+      deps.emit({ type: 'usage.added', agentId, taskId, tokens: result.tokens, costUsd: result.costUsd, ...(model ? { model } : {}) });
+      if (signal.aborted) throw stoppedError();
       deps.emit({ type: 'agent.step', agentId, taskId, state: 'done', text: 'Finished' });
       return result;
     } catch (error) {
@@ -120,7 +133,7 @@ export function createAgentCaller(run: Run): AgentCaller {
 /** A text turn cannot touch the PC, so Stop does not wait for an AI that is slow to notice. */
 function orStopped<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
-    const abort = () => reject(stopped());
+    const abort = () => reject(stoppedError());
     if (signal.aborted) abort();
     else signal.addEventListener('abort', abort, { once: true });
     work.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));

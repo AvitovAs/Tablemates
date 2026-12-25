@@ -8,40 +8,37 @@ import styles from './RoomFooter.module.css';
 interface Props {
   question?: Question;
   needsOk: boolean;
-  running: boolean;
-  onApprovals: () => void;
+  canStop: boolean;
+  /** How the newest request ended, when the result is in the chat. */
+  ended?: 'good' | 'bad';
   onAnswer: () => void;
-  onAddAgent: () => void;
 }
 
-/** Your own seat, the Stop button and the empty chair. */
-export function RoomFooter({ question, needsOk, running, onApprovals, onAnswer, onAddAgent }: Props) {
+/** Empty, until the team needs something from you. */
+export function RoomFooter({ question, needsOk, canStop, ended, onAnswer }: Props) {
   const who = useWho();
   const run = useRun();
+  const waiting = needsOk
+    ? `${who(EXECUTOR_AGENT).name} needs your OK`
+    : question && `${who(question.agentId).name} needs an answer`;
 
   return (
     <div className={styles.footer}>
-      <div aria-live="polite">
-        {needsOk ? (
-          <Button tone="waiting" className={styles.you} onClick={onApprovals}>
-            You: {who(EXECUTOR_AGENT).name} needs your OK
-          </Button>
-        ) : question ? (
-          <Button tone="waiting" className={styles.you} onClick={onAnswer}>
-            You: {who(question.agentId).name} needs an answer
-          </Button>
-        ) : (
-          <p className={styles.quiet}>You: nothing needs you</p>
-        )}
-      </div>
-      {running && (
-        <Button tone="soft" onClick={() => run(() => window.harness.stop())}>
+      {waiting && (
+        <Button tone="waiting" className={styles.you} onClick={onAnswer}>
+          {waiting}
+        </Button>
+      )}
+      {ended && !waiting && (
+        <Button tone="primary" className={styles.you} onClick={onAnswer}>
+          {ended === 'good' ? 'It is ready. See the result' : 'Something went wrong. See what'}
+        </Button>
+      )}
+      {canStop && (
+        <Button className={styles.you} onClick={() => run(() => window.harness.stop())}>
           Stop
         </Button>
       )}
-      <button type="button" className={styles.chair} onClick={onAddAgent}>
-        Empty chair for the next AI
-      </button>
     </div>
   );
 }

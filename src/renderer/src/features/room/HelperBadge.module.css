@@ -10,7 +10,7 @@
   padding: 4px 14px;
   border: 2px solid var(--ink);
   border-radius: 22px;
-  background: var(--white);
+  background: var(--surface);
   font-size: var(--text-small);
   font-weight: 800;
 }

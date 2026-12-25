@@ -1,7 +1,6 @@
 import { request as httpRequest, type ClientRequest, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { ConnectorError } from '../connector';
-import { stoppedError } from '../errors';
+import { ConnectorError, stoppedError } from '../connector';
 
 /**
  * How long a server may send nothing. Node's fetch gives up after five minutes, which a slow local
@@ -9,7 +8,7 @@ import { stoppedError } from '../errors';
  */
 const QUIET_MS = 20 * 60_000;
 
-export interface ApiRequest {
+interface ApiRequest {
   name: string;
   url: string;
   key: string | undefined;

@@ -1,7 +1,8 @@
-import { dirname, resolve } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { pathInside } from './policy';
 
-export interface OwnFolders {
+interface OwnFolders {
   home: string;
   /** Where this app keeps its settings, history and undo copies. */
   data: string;
@@ -18,4 +19,18 @@ export function whyNotProject(folder: string, { home, data }: OwnFolders): strin
   if (holds(home)) return 'Your home folder cannot be the project, because it holds your settings and passwords. Choose one folder in it.';
   if (holds(data) || pathInside(data, full) !== null) return 'That folder belongs to Tablemates itself. Choose another one.';
   return undefined;
+}
+
+/** Makes the first free "Project 1", "Project 2" and so on in this folder. */
+export function createProjectFolder(parent: string): string {
+  mkdirSync(parent, { recursive: true });
+  for (let number = 1; ; number++) {
+    const folder = join(parent, `Project ${number}`);
+    try {
+      mkdirSync(folder);
+      return folder;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    }
+  }
 }

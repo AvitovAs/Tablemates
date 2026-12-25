@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import type { AgentId, AgentInfo } from '@shared/agents';
 import type { RoomState } from '@shared/room-state';
+import { FIXES_LABEL } from '@shared/events';
 import type { Settings } from '@shared/settings';
 import { useElementWidth } from '../../ui/use-element-width';
 import { HandoffPaper } from './HandoffPaper';
@@ -19,7 +20,7 @@ interface Props {
   onTeam?: () => void;
 }
 
-/** The conference room. The live screen and History draw the same component. */
+/** The conference room. The live screen and the replay in Work draw the same component. */
 export function Room({ room, agents, settings, live, wall, onTeam }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -29,12 +30,18 @@ export function Room({ room, agents, settings, live, wall, onTeam }: Props) {
 
   const request = room.requests.at(-1);
   const tasks = room.tasks.filter((t) => t.requestId === request?.id);
-  const handoff = room.handoffs.filter((h) => h.requestId === request?.id).at(-1);
-  const { columns, rows } = tableRows(agents, width);
+  const latest = room.handoffs.filter((h) => h.requestId === request?.id).at(-1);
+  // An AI that hands work to itself passes no paper.
+  const handoff = latest?.from === latest?.to ? undefined : latest;
+  // Work sent back by a check that ended well: each round of fixes was a real find.
+  const caught = room.handoffs.filter((h) => h.requestId === request?.id && h.label === FIXES_LABEL).length;
+  // A handoff from before this screen was opened lies still. Only a new one slides in.
+  const [shownFirst] = useState(handoff?.id);
+  const { columns, rows } = tableRows(agents, width, settings.roles.lead.agents[0]);
 
   return (
     <div ref={frame} className={styles.room}>
-      {wall ?? <WallScreen request={request} tasks={tasks} />}
+      {wall ?? <WallScreen request={request} tasks={tasks} caught={caught} live={live} />}
       <div ref={stage} className={styles.stage} style={{ maxWidth: `calc(var(--character-size) * ${columns * 1.7})` }}>
         {rows.map((row) => (
           <TableRow
@@ -49,7 +56,7 @@ export function Room({ room, agents, settings, live, wall, onTeam }: Props) {
             onTeam={onTeam}
           />
         ))}
-        {handoff && <HandoffPaper key={handoff.id} handoff={handoff} stage={stage} />}
+        {handoff && <HandoffPaper key={handoff.id} handoff={handoff} arriving={handoff.id !== shownFirst} stage={stage} />}
       </div>
     </div>
   );

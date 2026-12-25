@@ -1,5 +1,5 @@
 import type { AgentId, AgentInfo } from './agents';
-import type { EventRecord } from './events';
+import type { ApprovalAnswer, EventRecord } from './events';
 import type { Settings, SettingsPatch } from './settings';
 
 /** Everything the window can ask the main process to do. The preload script exposes it as window.harness. */
@@ -9,14 +9,29 @@ export interface HarnessApi {
   send(text: string): Promise<void>;
   stop(): Promise<void>;
   answerQuestion(questionId: string, answer: string): Promise<void>;
-  resolveApproval(approvalId: string, approved: boolean): Promise<void>;
-  undo(checkpointId: string): Promise<void>;
+  resolveApproval(approvalId: string, answer: ApprovalAnswer): Promise<void>;
+  /** Takes back everything one task changed. */
+  undo(taskId: string): Promise<void>;
 
-  chooseProject(): Promise<void>;
+  /** Opens a recent project, or asks for a folder when none is given. */
+  chooseProject(recent?: string): Promise<void>;
+  /** Makes an empty folder in Documents and opens it as the project. */
+  createProject(): Promise<void>;
+  /** Saves a pasted PNG or JPEG in the open project, and returns its name there. Refused when `projectDir` is no longer open. */
+  savePicture(projectDir: string, data: Uint8Array): Promise<string>;
+  /** Shows the open project in File Explorer. */
+  showProject(): Promise<void>;
+  /** Opens a web page that a task made, in the browser. */
+  openResult(taskId: string, file: string): Promise<void>;
+  /** The lines that a task changed in one file, as Git shows them. */
+  changedLines(taskId: string, file: string): Promise<string>;
   saveSettings(patch: SettingsPatch): Promise<void>;
-  refreshAgents(): Promise<void>;
+  /** Opens the setup, which installs missing programs and opens the sign-ins. */
+  openSetup(): Promise<void>;
   runLockTest(agentId: AgentId): Promise<void>;
   addCustomAgent(agent: NewCustomAgent): Promise<void>;
+  /** An empty key leaves the saved one as it is. */
+  updateCustomAgent(agentId: AgentId, agent: NewCustomAgent): Promise<void>;
   removeCustomAgent(agentId: AgentId): Promise<void>;
 
   /** Each returns a function that stops listening. */
@@ -25,7 +40,7 @@ export interface HarnessApi {
   onAgents(listener: (agents: AgentInfo[]) => void): () => void;
 }
 
-export interface Snapshot {
+interface Snapshot {
   records: EventRecord[];
   settings: Settings;
   agents: AgentInfo[];
@@ -50,10 +65,16 @@ export const API_METHODS = [
   'resolveApproval',
   'undo',
   'chooseProject',
+  'createProject',
+  'savePicture',
+  'showProject',
+  'openResult',
+  'changedLines',
   'saveSettings',
-  'refreshAgents',
+  'openSetup',
   'runLockTest',
   'addCustomAgent',
+  'updateCustomAgent',
   'removeCustomAgent',
 ] as const satisfies readonly (keyof HarnessApi)[];
 

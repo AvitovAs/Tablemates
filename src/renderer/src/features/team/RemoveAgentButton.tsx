@@ -7,26 +7,21 @@ export function RemoveAgentButton({ agentId, name }: { agentId: AgentId; name: s
   const run = useRun();
   const [asking, setAsking] = useState(false);
 
-  if (!asking) {
-    return (
-      <div>
-        <Button small tone="danger" onClick={() => setAsking(true)}>
-          Remove
-        </Button>
-      </div>
-    );
-  }
   return (
     <div>
-      <p>
-        <strong>Remove {name} and its saved key?</strong>
-      </p>
-      <Button small tone="danger" onClick={() => run(() => window.harness.removeCustomAgent(agentId))}>
-        Yes, remove
-      </Button>{' '}
-      <Button small onClick={() => setAsking(false)}>
-        Keep it
+      <Button small tone="danger" aria-expanded={asking} onClick={() => setAsking(!asking)}>
+        Remove
       </Button>
+      {asking && (
+        <>
+          <p>
+            <strong>Remove {name} and its saved key?</strong>
+          </p>
+          <Button small tone="danger" onClick={() => run(() => window.harness.removeCustomAgent(agentId))}>
+            Yes, remove
+          </Button>
+        </>
+      )}
     </div>
   );
 }

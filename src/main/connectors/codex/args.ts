@@ -26,7 +26,7 @@ const DISABLED_FEATURES = [
   'sleep_tool',
 ];
 
-export function codexArgs(schemaFile?: string): string[] {
+export function codexArgs({ schemaFile, model }: { schemaFile?: string; model?: string } = {}): string[] {
   return [
     'exec',
     '--json',
@@ -42,6 +42,7 @@ export function codexArgs(schemaFile?: string): string[] {
     ...DISABLED_FEATURES.flatMap((feature) => ['--disable', feature]),
     '-c',
     'approval_policy="never"',
+    ...(model ? ['--model', model] : []),
     ...(schemaFile ? ['--output-schema', schemaFile] : []),
     // Read the prompt from stdin.
     '-',

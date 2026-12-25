@@ -3,13 +3,13 @@ import type { Task, TaskStatus } from './tasks';
 
 /**
  * Everything that happens is one of these events. They are saved in order, sent to the window, and
- * replayed by the History screen. A screen never invents activity: it only shows what an event said.
+ * replayed on the Work screen. A screen never invents activity: it only shows what an event said.
  *
  * To add an event: add it here, handle it in room-state.ts, and emit it from the main process.
  * Never rename or remove a field, because saved histories still contain it.
  */
 export type HarnessEvent =
-  | { type: 'request.started'; requestId: string; title: string }
+  | { type: 'request.started'; requestId: string; title: string; projectDir?: string }
   | { type: 'request.renamed'; requestId: string; title: string }
   | { type: 'request.finished'; requestId: string; outcome: RequestOutcome }
   | { type: 'message.added'; message: ChatMessage }
@@ -24,8 +24,10 @@ export type HarnessEvent =
   | { type: 'approval.requested'; approval: Approval }
   | { type: 'approval.resolved'; approvalId: string; approved: boolean }
   | { type: 'checkpoint.made'; checkpoint: Checkpoint }
+  /** A build or test that Claude ran, or a web page that the app opened itself (`page`). */
+  | { type: 'check.run'; taskId: string; command: string; passed: boolean; page?: true; errors?: string[]; phone?: number }
   | { type: 'checkpoint.undone'; checkpointId: string }
-  | { type: 'usage.added'; agentId: AgentId; tokens: number; costUsd?: number; taskId?: string };
+  | { type: 'usage.added'; agentId: AgentId; tokens: number; costUsd?: number; taskId?: string; model?: string };
 
 /** An event as it is saved: numbered and timed. */
 export interface EventRecord {
@@ -45,6 +47,8 @@ export interface ChatMessage {
   requestId: string;
   from: 'you' | 'harness' | AgentId;
   text: string;
+  /** The whole answer, when `text` is only its start. */
+  full?: string;
   /** The split the Lead chose, shown as a list inside its message. */
   jobs?: { agentId: AgentId; job: string }[];
   taskId?: string;
@@ -58,6 +62,9 @@ export interface Helper {
   state: 'thinking' | 'waiting' | 'done' | 'failed' | 'unknown';
   text: string;
 }
+
+/** The label of a handoff that sends work back after a check. */
+export const FIXES_LABEL = 'Fixes to make';
 
 export interface Handoff {
   id: string;
@@ -79,6 +86,9 @@ export interface Question {
   options: string[];
 }
 
+/** 'again' also says yes to the same command for the rest of the request. */
+export type ApprovalAnswer = 'yes' | 'no' | 'again';
+
 export interface Approval {
   id: string;
   requestId: string;
@@ -90,6 +100,12 @@ export interface Approval {
   reason: string;
   /** The detail can hold secrets, so the history keeps only the file's path. */
   secret?: boolean;
+  /** A command that may be repeated. Missing for files, installs, uploads and whatever is hard to take back. */
+  command?: boolean;
+  /** Hard to take back, or nobody can say what it does. The card then recommends neither answer. */
+  care?: boolean;
+  /** You said yes to the same command earlier in this request, so you can now say yes to all of them. */
+  repeated?: boolean;
 }
 
 export interface Checkpoint {

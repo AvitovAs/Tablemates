@@ -1,24 +1,25 @@
 /** What the pretend AIs say. */
 
-export function demoPlan() {
+/** `asked` is the user's message, so that the demo answers what was really asked. */
+export function demoPlan(asked: string) {
   const job = { mode: 'solo' as const, files: [] as string[] };
   return {
-    title: 'Add a sign-in page',
-    reply: 'I split this into three jobs: draft the code, apply it on your PC, then check it.',
+    title: asked.length > 60 ? `${asked.slice(0, 59)}…` : asked,
+    reply: 'I split this into three jobs: write it, put it on your PC and try it, then check it.',
     jobs: [
       {
         ...job,
         id: 'draft',
-        title: 'Draft the sign-in page',
+        title: 'Write it',
         role: 'coder',
-        instructions: 'Write the code for an email sign-in page. Do not touch the PC.',
+        instructions: 'Write the code. Do not touch the PC.',
         dependsOn: [] as string[],
         reviews: null as string | null,
       },
       {
         ...job,
         id: 'apply',
-        title: 'Apply the change and test it',
+        title: 'Put it on your PC and try it',
         role: 'executor',
         instructions: 'Check the draft, apply it to the project and run the tests.',
         dependsOn: ['draft'],
@@ -27,7 +28,7 @@ export function demoPlan() {
       {
         ...job,
         id: 'review',
-        title: 'Review the change',
+        title: 'Check it',
         role: 'reviewer',
         instructions: 'Look for bugs and missing requirements.',
         dependsOn: ['apply'],
@@ -37,18 +38,19 @@ export function demoPlan() {
   };
 }
 
-export const DEMO_DRAFT = `### src/sign-in.ts
+export const DEMO_DRAFT = `### src/example.ts
 
 \`\`\`ts
-export function isEmail(text: string): boolean {
-  return /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(text);
+// A demo answer. The real AIs write what you asked for.
+export function example(): string {
+  return 'Hello from the demo';
 }
 \`\`\`
 
-The page asks for an email and checks it before sending.`;
+This is what a draft looks like.`;
 
-export const DEMO_QUESTION = 'QUESTION: Should people also be able to sign in with Google? [Yes, add Google | Email only]';
+export const DEMO_QUESTION = 'QUESTION: Should it also work on phones? [Yes | No, only on the PC]';
 
 export const DEMO_REVIEW = 'I checked the change against the task and found no bugs.\n\nVERDICT: APPROVE';
 
-export const DEMO_REPORT = 'The sign-in page is drafted and checked. This was a demo, so nothing on your PC changed.';
+export const DEMO_REPORT = 'The work is drafted and checked. This was a demo with pretend AIs, so nothing on your PC changed.';

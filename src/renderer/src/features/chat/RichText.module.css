@@ -15,10 +15,29 @@
 .rich code {
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--white);
+  background: var(--surface);
 }
 
-.rich pre {
-  white-space: pre;
-  overflow-wrap: normal;
+.table {
+  overflow-x: auto;
+}
+
+.table table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.table th,
+.table td {
+  min-width: 70px;
+  padding-block: 5px;
+  padding-inline: 0 10px;
+  border-top: 2px solid var(--surface);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.table th {
+  border-top: 0;
 }

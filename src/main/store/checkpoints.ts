@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { type Git, type PrivateRepo, privateGit } from './private-git';
 import { takeSnapshot } from './snapshot';
-import { changesBetween, undoChanges, type UndoTarget } from './undo';
+import { changesBetween, refuseOtherWork, undoChanges, type UndoTarget } from './undo';
 
 /** Before and after pictures of a project, kept in a Git store that never touches the project's own. */
 export interface CheckpointStore {
@@ -12,8 +12,10 @@ export interface CheckpointStore {
   available(): Promise<boolean>;
   /** Returns the id of the tree that records the folder as it is now. */
   snapshot(projectDir: string): Promise<string>;
-  changes(projectDir: string, before: string, after: string): Promise<{ files: string[]; diff: string }>;
-  undo(projectDir: string, target: UndoTarget): Promise<void>;
+  /** With `only`, the diff holds just that file. `added` are the files that were not there before. */
+  changes(projectDir: string, before: string, after: string, only?: string): Promise<{ files: string[]; added: string[]; diff: string }>;
+  /** Takes back all rounds of one task, given oldest first. When one of them cannot be undone, nothing changes. */
+  undo(projectDir: string, rounds: UndoTarget[]): Promise<void>;
 }
 
 const MAX_DIFF = 200_000;
@@ -63,21 +65,26 @@ export function createCheckpointStore(dir: string, findGit: () => string | undef
         return takeSnapshot(git, repo, excluded);
       }),
 
-    changes: (projectDir, before, after) =>
+    changes: (projectDir, before, after, only) =>
       inTurn(async () => {
         checkIds(before, after);
         const { git } = open(projectDir);
-        const files = (await changesBetween(git, before, after)).map((c) => c.path);
-        return { files, diff: files.length ? await readDiff(git, before, after) : '' };
+        const found = await changesBetween(git, before, after);
+        const files = found.map((c) => c.path);
+        return { files, added: found.filter((c) => c.added).map((c) => c.path), diff: files.length ? await readDiff(git, before, after, only) : '' };
       }),
 
-    undo: (projectDir, target) =>
+    undo: (projectDir, rounds) =>
       inTurn(async () => {
-        checkIds(target.before, target.after);
+        const [first, last] = [rounds[0], rounds.at(-1)];
+        if (!first || !last) return;
+        checkIds(...rounds.flatMap((r) => [r.before, r.after]));
+        const target = { before: first.before, after: last.after, files: [...new Set(rounds.flatMap((r) => r.files))] };
         const { git, repo } = open(projectDir);
         await git(['cat-file', '-e', `${target.before}^{tree}`]).catch(() => {
           throw new Error('This change cannot be undone here. It was made while another project folder was open.');
         });
+        await refuseOtherWork(git, rounds, target.files);
         await undoChanges(git, repo.workTree, target, await takeSnapshot(git, repo, excluded));
       }),
   };
@@ -94,9 +101,9 @@ function checkIds(...ids: string[]): void {
   if (!ids.every((id) => TREE_ID.test(id))) throw new Error('This checkpoint is damaged.');
 }
 
-async function readDiff(git: Git, before: string, after: string): Promise<string> {
+async function readDiff(git: Git, before: string, after: string, only?: string): Promise<string> {
   try {
-    const diff = await git(['diff-tree', '-r', '-p', '--no-renames', '--no-color', '--no-ext-diff', '--no-textconv', before, after]);
+    const diff = await git(['diff-tree', '-r', '-p', '--no-renames', '--no-color', '--no-ext-diff', '--no-textconv', before, after, ...(only ? ['--', `:(literal)${only}`] : [])]);
     return diff.length <= MAX_DIFF ? diff : `${diff.slice(0, MAX_DIFF)}\n[The rest of the changes was cut here.]`;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') throw error;

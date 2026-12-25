@@ -1,0 +1,23 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 2px solid var(--waiting);
+  border-radius: var(--radius);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

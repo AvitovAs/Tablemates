@@ -21,9 +21,13 @@ export interface RoleDefinition {
   handsOver: string;
   /** The role's standing instructions. The user can edit a copy of these on the Team screen. */
   instructions: string;
+  /** The text of an older version. Settings that still hold it get the new one. */
+  formerInstructions?: string;
   /** Agents that hold the role at first: first choice, then fallbacks. */
   defaultAgents: AgentId[];
   enabledByDefault: boolean;
+  /** Set for the one role the team cannot do without. Someone always holds it. */
+  alwaysOn?: true;
   /** Set when the role belongs to one agent for good. */
   lockedTo?: AgentId;
 }
@@ -38,7 +42,7 @@ export const ROLES: readonly RoleDefinition[] = [
       'Split the request into the fewest jobs that do it well. Give small requests one or two jobs. Every change to the PC is an executor job.',
     defaultAgents: [EXECUTOR_AGENT],
     enabledByDefault: true,
-    lockedTo: EXECUTOR_AGENT,
+    alwaysOn: true,
   },
   {
     id: 'planner',
@@ -71,17 +75,19 @@ export const ROLES: readonly RoleDefinition[] = [
     id: 'coder',
     name: 'Coder',
     does: 'Drafts code for a task without touching the PC',
-    handsOver: 'Proposed patch',
+    handsOver: 'Draft',
     instructions:
+      'Put each file under a heading with its path. Give a new file whole. In an existing file, give only the parts that change, with enough lines around them to find the place. Claude will check it and apply it, so explain anything surprising.',
+    formerInstructions:
       'Return complete code for every file you change, each under a heading with its path. Claude will check it and apply it, so explain anything surprising.',
     defaultAgents: ['codex', 'antigravity'],
     enabledByDefault: true,
   },
   {
     id: 'executor',
-    name: 'Executor',
-    does: 'Applies changes, runs commands and tests, pushes releases',
-    handsOver: 'Changed files and logs',
+    name: 'Builder',
+    does: 'Changes the files on your PC and runs commands and tests',
+    handsOver: 'Changes',
     instructions:
       'Check every proposal before you apply it, and reject what is wrong with a reason. Run the tests when there are any. Report what you changed and what you did not verify.',
     defaultAgents: [EXECUTOR_AGENT],

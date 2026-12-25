@@ -1,7 +1,8 @@
 import { query, type Options, type SDKMessage } from '@anthropic-ai/claude-agent-sdk';
 import { sep } from 'node:path';
-import { ConnectorError, type Turn, type TurnResult } from '../connector';
-import { errorFromMessage, stoppedError } from '../errors';
+import { ConnectorError, stoppedError, type Turn, type TurnResult } from '../connector';
+import { errorFromMessage } from '../errors';
+import { startProblem } from '../start-problem';
 import { claudeEnv } from './env';
 import { problemIn, readResult } from './outcome';
 import { stoppableProcess } from './process-tree';
@@ -21,6 +22,7 @@ export async function runQuery(turn: Turn, extra: Options, onMessage: (message: 
     persistSession: false,
     systemPrompt: turn.system,
     maxBudgetUsd: turn.maxCostUsd,
+    model: turn.model,
     env: claudeEnv(),
     // Only the packaged app needs the path: otherwise the SDK finds its program itself.
     pathToClaudeCodeExecutable: program?.includes(`app.asar.unpacked${sep}`) ? program : undefined,
@@ -40,6 +42,7 @@ export async function runQuery(turn: Turn, extra: Options, onMessage: (message: 
   } catch (error) {
     if (turn.signal.aborted) throw stoppedError();
     if (error instanceof ConnectorError) throw error;
+    if (tree.startError()) throw new ConnectorError('failed', startProblem('Claude', tree.startError()));
     // The SDK may also throw after an error result: the reason seen earlier says more.
     if (!result) throw problem ?? errorFromMessage(`Claude failed: ${error instanceof Error ? error.message : String(error)}`);
   } finally {

@@ -18,7 +18,7 @@ export function describeToolUse(tool: string, input: unknown, projectDir: string
       return 'Searching the code';
     case 'Bash':
     case 'PowerShell':
-      return shortText(`Running ${asString(command)}`, 60);
+      return `Running ${shortCommand(asString(command).trim())}`;
     case 'Agent':
     case 'Task':
       return 'Starting a helper';
@@ -27,6 +27,12 @@ export function describeToolUse(tool: string, input: unknown, projectDir: string
     default:
       return `Using ${tool}`;
   }
+}
+
+/** Only the name of the program when the rest could be a password, because steps are saved. */
+function shortCommand(command: string): string {
+  const known = !/key|token|secret|passw|:\/\//i.test(command) && /^(npm|npx|node|git|python|py|pytest|go|cargo|dotnet|ls)\b[^"'=<>|;&]*/.exec(command)?.[0].trim();
+  return shortText(known || command.split(/[\s"'=<>|;&]/)[0] || 'a command', 50);
 }
 
 function shortPath(file: string, projectDir: string): string {

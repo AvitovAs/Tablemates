@@ -1,9 +1,15 @@
 import type { AgentId, AgentInfo } from '@shared/agents';
-import type { HarnessEvent } from '@shared/events';
+import type { ApprovalAnswer, HarnessEvent } from '@shared/events';
 import type { RoomState } from '@shared/room-state';
 import type { Settings } from '@shared/settings';
 import type { Connector, Executor } from '../connectors/connector';
 import type { CheckpointStore } from '../store/checkpoints';
+
+export interface PageResult {
+  errors: string[];
+  /** How many pixels it sticks out at the side on a phone. */
+  phone?: number;
+}
 
 /** Everything the harness needs, handed to it from outside. */
 export interface HarnessDeps {
@@ -17,6 +23,10 @@ export interface HarnessDeps {
   /** Claude. */
   executor: Executor;
   checkpoints: CheckpointStore;
+  /** Opens a web page of the project out of sight. Undefined when that proves nothing. */
+  checkPage(projectDir: string, file: string): Promise<PageResult | undefined>;
+  /** True for a picture that the user pasted. It can look like a change of Claude's. */
+  wasPasted(projectDir: string, file: string): boolean;
   onLockBroken(agentId: AgentId, detail: string): void;
 }
 
@@ -25,8 +35,10 @@ export interface Harness {
   send(text: string): Promise<void>;
   stop(): Promise<void>;
   answerQuestion(id: string, answer: string): void;
-  resolveApproval(id: string, approved: boolean): void;
-  undo(checkpointId: string): Promise<void>;
+  resolveApproval(id: string, answer: ApprovalAnswer): void;
+  undo(taskId: string): Promise<void>;
+  /** The lines that a task changed in one file, as a Git diff. */
+  changedLines(taskId: string, file: string): Promise<string>;
   /** Call once at startup: closes requests that were left open when the app was closed. */
   recover(): void;
   /** Resolves when nothing is running. For tests. */

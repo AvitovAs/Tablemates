@@ -1,10 +1,10 @@
 import type { AgentId, AgentInfo } from '@shared/agents';
-import { seatOf, type RoomState } from '@shared/room-state';
+import { activeRequest, type RoomState } from '@shared/room-state';
 import type { Settings } from '@shared/settings';
 import { Bubble } from './Bubble';
 import { Character } from './Character';
 import { HelperList } from './HelperList';
-import { rolesHeld, shownState } from './seating';
+import { rolesHeld, shownSeat } from './seating';
 import { TableSeat } from './TableSeat';
 import styles from './TableRow.module.css';
 
@@ -13,7 +13,7 @@ interface Props {
   columns: number;
   room: RoomState;
   roles: Settings['roles'];
-  /** False in History, where today's health of an AI says nothing about the past. */
+  /** False in a replay, where today's health of an AI says nothing about the past. */
   live: boolean;
   openHelpers: AgentId | null;
   onToggleHelpers: (id: AgentId) => void;
@@ -23,20 +23,21 @@ interface Props {
 /** A row of characters and the piece of table in front of them. */
 export function TableRow({ agents, columns, room, roles, live, openHelpers, onToggleHelpers, onTeam }: Props) {
   const grid = { gridTemplateColumns: `repeat(${agents.length}, minmax(0, 1fr))` };
+  // After the work, the helpers are history. They stay in the replay.
+  const working = !live || Boolean(activeRequest(room));
   const seats = agents.map((agent) => {
-    const seat = seatOf(room, agent.profile.id);
-    const state = shownState(seat);
-    return { agent, seat, state, asleep: live && !agent.canWork && state === 'idle' };
+    const seat = shownSeat(room, agent.profile.id);
+    return { agent, seat, asleep: live && !agent.canWork && seat.state === 'idle' };
   });
-  const open = seats.find((s) => s.agent.profile.id === openHelpers && s.seat.helpers.length > 0);
+  const open = seats.find((s) => s.agent.profile.id === openHelpers && s.seat.helpers.length > 0 && working);
 
   return (
     <div className={styles.row} style={{ width: `${(agents.length / columns) * 100}%` }}>
       <div className={styles.chairs} style={grid}>
-        {seats.map(({ agent, state, asleep }) => (
+        {seats.map(({ agent, seat, asleep }) => (
           <div key={agent.profile.id} className={styles.chairSpot}>
-            <Bubble state={state} />
-            <Character profile={agent.profile} mood={asleep ? 'asleep' : state} />
+            <Bubble state={seat.state} />
+            <Character profile={agent.profile} mood={asleep ? 'asleep' : seat.state} />
           </div>
         ))}
       </div>
@@ -48,6 +49,8 @@ export function TableRow({ agents, columns, room, roles, live, openHelpers, onTo
               agent={agent}
               seat={seat}
               asleep={asleep}
+              live={live}
+              showHelpers={working}
               roles={rolesHeld(agent.profile.id, roles)}
               helpersOpen={openHelpers === agent.profile.id}
               onToggleHelpers={() => onToggleHelpers(agent.profile.id)}

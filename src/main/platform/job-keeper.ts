@@ -7,7 +7,7 @@ import { JOB_KEEPER_SOURCE } from './job-keeper-source';
 /** How long the keeper may take to answer. The first answer includes starting PowerShell. */
 const ANSWER_MS = 15_000;
 
-export interface KeeperCommand {
+interface KeeperCommand {
   program: string;
   args: string[];
   env?: NodeJS.ProcessEnv;

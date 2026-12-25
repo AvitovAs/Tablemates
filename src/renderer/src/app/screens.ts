@@ -1,9 +1,8 @@
 export const SCREENS = [
   { id: 'room', name: 'Room' },
-  { id: 'tasks', name: 'Tasks' },
+  { id: 'work', name: 'Work' },
   { id: 'team', name: 'Team' },
-  { id: 'approvals', name: 'Approvals' },
-  { id: 'history', name: 'History' },
+  { id: 'settings', name: 'Settings' },
 ] as const;
 
 export type ScreenId = (typeof SCREENS)[number]['id'];

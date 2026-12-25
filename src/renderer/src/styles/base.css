@@ -79,11 +79,16 @@ textarea {
   padding: 8px 14px;
   border: 2px solid var(--input-line);
   border-radius: var(--radius-small);
-  background: var(--white);
+  background: var(--surface);
 }
 
 textarea {
   resize: vertical;
+}
+
+summary {
+  font-weight: 800;
+  cursor: pointer;
 }
 
 :focus-visible {
@@ -98,7 +103,7 @@ pre {
   overflow-x: auto;
   padding: 10px 12px;
   border-radius: var(--radius-small);
-  background: var(--ink);
+  background: var(--dark);
   color: var(--white);
   font: 13px/1.5 var(--font-code);
 }
@@ -123,6 +128,15 @@ code {
   *::after {
     animation: none !important;
     transition: none !important;
-    scroll-behavior: auto !important;
   }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
 }

@@ -8,8 +8,6 @@ import { headline, messageOf } from './text';
 import type { Harness, HarnessDeps } from './types';
 import { createWaitingRoom } from './waiting-room';
 
-export type { Harness, HarnessDeps } from './types';
-
 /** The front door: takes the user's requests, one at a time. */
 export function createHarness(deps: HarnessDeps): Harness {
   const waiting = createWaitingRoom();
@@ -37,7 +35,7 @@ export function createHarness(deps: HarnessDeps): Harness {
     if (!agent) return null;
     const { name } = agent.profile;
     if (!agent.canWork) {
-      const why = agent.health.state === 'ready' ? 'Its lock test has not passed.' : agent.health.detail;
+      const why = agent.health.state === 'ready' ? 'It has not passed its safety test.' : agent.health.detail;
       throw new Error(`${name} cannot work right now. ${why}`);
     }
     if (!mention.rest) throw new Error(`Write what ${name} should do.`);
@@ -54,6 +52,7 @@ export function createHarness(deps: HarnessDeps): Harness {
       outcome = controller.signal.aborted ? 'stopped' : 'failed';
       if (outcome === 'failed') run.say('harness', `Something went wrong, so this request ended. ${messageOf(error)}`);
     }
+    if (outcome === 'stopped') run.say('harness', 'Stopped.');
     controller.abort(); // Nothing that belongs to this request may go on after it.
     deps.emit({ type: 'request.finished', requestId: run.requestId, outcome });
   }
@@ -67,7 +66,7 @@ export function createHarness(deps: HarnessDeps): Harness {
       const mention = mentionIn(message);
       const controller = new AbortController();
       const requestId = randomUUID();
-      deps.emit({ type: 'request.started', requestId, title: headline(mention?.rest ?? message) });
+      deps.emit({ type: 'request.started', requestId, title: headline(mention?.rest ?? message), projectDir });
       const run = createRun(requestId, projectDir, deps, controller, waiting);
       run.say('you', message);
       const done = carryOut(run, controller, message, mention)
@@ -86,26 +85,41 @@ export function createHarness(deps: HarnessDeps): Harness {
       waiting.questions.resolve(id, answer.trim());
     },
 
-    resolveApproval(id, approved) {
-      waiting.approvals.resolve(id, approved);
+    resolveApproval(id, answer) {
+      waiting.approvals.resolve(id, answer);
     },
 
-    async undo(checkpointId) {
+    async undo(taskId) {
       ensureIdle();
-      const checkpoint = deps.getRoom().checkpoints.find((c) => c.id === checkpointId);
-      if (!checkpoint) throw new Error('That change was not found.');
-      if (checkpoint.undone) throw new Error('That change was already undone.');
+      const { checkpoints, requests } = deps.getRoom();
+      const made = checkpoints.filter((c) => c.taskId === taskId);
+      if (!made[0]) throw new Error('That change was not found.');
+      const { requestId } = made[0];
+      const left = made.filter((c) => !c.undone);
+      if (!left.length) throw new Error('That change was already undone.');
       const projectDir = projectFolder();
-      const { before, after, files, requestId } = checkpoint;
+      const madeIn = requests.find((r) => r.id === requestId)?.projectDir;
+      if (madeIn && madeIn !== projectDir) throw new Error(`That change was made in another project. Open ${madeIn} first.`);
       undoing = true;
       try {
-        await deps.checkpoints.undo(projectDir, { before, after, files });
+        await deps.checkpoints.undo(projectDir, left.map(({ before, after, files }) => ({ before, after, files })));
       } finally {
         undoing = false;
       }
-      deps.emit({ type: 'checkpoint.undone', checkpointId });
+      left.forEach(({ id }) => deps.emit({ type: 'checkpoint.undone', checkpointId: id }));
+      const files = [...new Set(left.flatMap((c) => c.files))];
       const text = `Undone. These files are as they were before the task: ${files.join(', ')}`;
       deps.emit({ type: 'message.added', message: { id: randomUUID(), requestId, from: 'harness', text } });
+    },
+
+    async changedLines(taskId, file) {
+      const { checkpoints, requests } = deps.getRoom();
+      const made = checkpoints.filter((c) => c.taskId === taskId);
+      const [first, last] = [made[0], made.at(-1)];
+      // Old histories do not name the project.
+      const madeIn = requests.find((r) => r.id === first?.requestId)?.projectDir ?? projectFolder();
+      if (!first || !last) throw new Error('That change was not found.');
+      return (await deps.checkpoints.changes(madeIn, first.before, last.after, file)).diff;
     },
 
     recover() {

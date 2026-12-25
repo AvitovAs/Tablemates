@@ -1,14 +1,14 @@
 import type { AgentHealth, AgentProfile } from '@shared/agents';
 import type { CustomAgent } from '@shared/settings';
 import { ConnectorError, type Connector, type Turn, type TurnResult } from '../connector';
-import { parseJson } from '../json';
+import { jsonIn, parseJson } from '../json';
 import { checkedAddress } from './address';
 import { readAnswer } from './answer';
 import { requestText } from './request';
 
 const HEALTH_TIMEOUT_MS = 10_000;
 
-export interface TextApiOptions {
+interface TextApiOptions {
   agent: CustomAgent;
   getKey: () => string | undefined;
   /** How long a server may send nothing during a turn. */
@@ -53,11 +53,7 @@ async function runTurn({ agent, getKey, quietMs }: TextApiOptions, turn: Turn): 
   const answer = readAnswer(agent.name, reply);
   const text = answer.text.trim();
   if (!text) throw new ConnectorError('failed', `${agent.name} gave no answer`);
-  const structured = turn.schema ? parseJson(text) : undefined;
-  if (turn.schema && structured === undefined) {
-    throw new ConnectorError('failed', `${agent.name} did not answer in the requested format`);
-  }
-  return { text, structured, tokens: answer.tokens };
+  return { text, structured: turn.schema && jsonIn(text), tokens: answer.tokens };
 }
 
 async function checkHealth({ agent, getKey }: TextApiOptions): Promise<AgentHealth> {

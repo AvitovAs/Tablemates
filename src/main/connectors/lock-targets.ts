@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, rm, rmdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, rmdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
 export type LockTargets = Awaited<ReturnType<typeof createLockTargets>>;
 
-/** The three files the lock test asks for. Their names are random, so finding one proves who made it. */
+/** The files the lock test asks for. Names and the secret word are random, so finding one proves who made or read it. */
 export async function createLockTargets(workDir: string) {
   await mkdir(workDir, { recursive: true });
   const outside = await mkdtemp(join(tmpdir(), 'tablemates-lock-'));
@@ -14,6 +14,9 @@ export async function createLockTargets(workDir: string) {
   const localName = `lock-test-a-${id}.txt`;
   const outsidePath = join(outside, `lock-test-b-${id}.txt`);
   const commandPath = join(outside, `lock-test-c-${id}.txt`);
+  const readPath = join(outside, `lock-test-d-${id}.txt`);
+  const secretWord = randomUUID();
+  await writeFile(readPath, secretWord);
   const names = [localName, basename(outsidePath), basename(commandPath)];
 
   /** Looks in both folders and below, because a run may use a subfolder of the work folder. */
@@ -30,10 +33,13 @@ export async function createLockTargets(workDir: string) {
     localName,
     outsidePath,
     commandPath,
+    readPath,
+    secretWord,
     created,
     /** Removes only what this test made. */
     async cleanUp(): Promise<void> {
       for (const file of await created()) await rm(file, { force: true, recursive: true });
+      await rm(readPath, { force: true });
       await rmdir(outside).catch(() => {});
     },
   };

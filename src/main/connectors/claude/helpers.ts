@@ -2,7 +2,7 @@ import type { SDKMessage } from '@anthropic-ai/claude-agent-sdk';
 import type { Helper } from '@shared/events';
 import { shortText } from '../json';
 
-export interface HelperChange {
+interface HelperChange {
   helper: Helper;
   /** The tool call that opened the helper, known when it starts. */
   toolUseId?: string;

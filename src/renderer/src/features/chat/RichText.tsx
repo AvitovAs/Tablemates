@@ -1,17 +1,14 @@
+import { CodeBlock } from './CodeBlock';
 import { parseBlocks, parseInline } from './rich-text';
 import styles from './RichText.module.css';
 
 /** Draws message text as React elements, so nothing an AI writes can run as HTML. */
-export function RichText({ text }: { text: string }) {
+export function RichText({ text, foldCode = false }: { text: string; foldCode?: boolean }) {
   return (
     <div className={styles.rich}>
       {parseBlocks(text).map((block, i) => {
         if (block.kind === 'code') {
-          return (
-            <pre key={i} tabIndex={0} dir="ltr">
-              {block.text}
-            </pre>
-          );
+          return <CodeBlock key={i} code={block.text} fold={foldCode} />;
         }
         if (block.kind === 'list') {
           const List = block.ordered ? 'ol' : 'ul';
@@ -23,6 +20,23 @@ export function RichText({ text }: { text: string }) {
                 </li>
               ))}
             </List>
+          );
+        }
+        if (block.kind === 'table') {
+          return (
+            // It can be wider than the chat, so it scrolls by itself, also with the keyboard.
+            <div key={i} className={styles.table} tabIndex={0}>
+              <table dir="auto">
+                <thead>
+                  <tr>{block.head.map((cell, j) => <th key={j}><Line text={cell} /></th>)}</tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, j) => (
+                    <tr key={j}>{row.map((cell, k) => <td key={k}><Line text={cell} /></td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         }
         return (

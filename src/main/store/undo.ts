@@ -16,14 +16,22 @@ interface Change {
   path: string;
 }
 
+/** Refuses when somebody else changed the same files between two rounds of the task. */
+export async function refuseOtherWork(git: Git, rounds: UndoTarget[], files: string[]): Promise<void> {
+  for (const [i, round] of rounds.slice(1).entries()) {
+    const between = await changesBetween(git, rounds[i]!.after, round.before);
+    refuse(between.map((c) => c.path).filter((path) => files.includes(path)));
+  }
+}
+
+function refuse(changed: string[]): void {
+  if (!changed.length) return;
+  throw new Error(`Undo was refused, so that newer work is not lost. These files were changed by someone else since: ${changed.join(', ')}`);
+}
+
 export async function undoChanges(git: Git, projectDir: string, target: UndoTarget, current: string): Promise<void> {
   const changes = (await changesBetween(git, target.before, target.after)).filter((c) => target.files.includes(c.path));
-  const drifted = await changedSince(git, projectDir, changes, target.after, current);
-  if (drifted.length) {
-    throw new Error(
-      `Undo was refused, so that your newer work is not lost. These files changed after the task: ${drifted.join(', ')}`,
-    );
-  }
+  refuse(await changedSince(git, projectDir, changes, target.after, current));
   const outside = changes.find((c) => !staysInside(projectDir, c.path));
   if (outside) throw new Error(`Undo was refused: "${outside.path}" now leads outside the project folder.`);
 
@@ -63,7 +71,7 @@ async function changedSince(git: Git, projectDir: string, changes: Change[], aft
 }
 
 /** True when the path, after following any links on the way, is still inside the project. */
-export function staysInside(projectDir: string, path: string): boolean {
+function staysInside(projectDir: string, path: string): boolean {
   if (isAbsolute(path) || path.split(/[\\/]/).includes('..')) return false;
   let existing = resolve(projectDir, path);
   while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing);

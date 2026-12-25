@@ -5,7 +5,7 @@ import { dirname } from 'node:path';
  * Reads a JSON object. A missing file gives undefined. A damaged one is set aside as *.broken, so the
  * app still starts and nothing is lost.
  */
-export function readJsonObject(path: string): Record<string, unknown> | undefined {
+function readJsonObject(path: string): Record<string, unknown> | undefined {
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
@@ -23,7 +23,7 @@ export function readJsonObject(path: string): Record<string, unknown> | undefine
   return undefined;
 }
 
-export interface JsonFile {
+interface JsonFile {
   /** What the file held when it was opened. */
   saved: Record<string, unknown> | undefined;
   write(value: unknown): void;
@@ -43,7 +43,7 @@ export function openJsonFile(path: string): JsonFile {
 }
 
 /** Writes beside the file and then swaps, so a crash never leaves half a file behind. */
-export function writeJsonFile(path: string, value: unknown): void {
+function writeJsonFile(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
   const temporary = `${path}.tmp`;
   writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, 'utf8');

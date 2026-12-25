@@ -1,0 +1,47 @@
+.row {
+  padding: 10px 0;
+  border-top: 2px solid var(--line);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.name {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.name p {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.who {
+  flex: 0 1 190px;
+  width: 190px;
+}
+
+.switch {
+  flex: none;
+  width: 24px;
+}
+
+.switch input {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent-text);
+}
+
+.more {
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+  margin-top: 10px;
+  font-size: var(--text-small);
+}

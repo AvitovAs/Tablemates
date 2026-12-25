@@ -39,7 +39,7 @@ export function readResult(message: SDKResultMessage, problem?: ConnectorError):
 }
 
 /** All tokens of the turn. modelUsage includes helpers; usage covers only the main thread. */
-export function countTokens({ usage, modelUsage }: SDKResultMessage): number {
+function countTokens({ usage, modelUsage }: SDKResultMessage): number {
   const models = Object.values(modelUsage ?? {});
   if (models.length > 0) {
     return models.reduce(

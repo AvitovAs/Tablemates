@@ -14,5 +14,7 @@ export function claudeEnv(parent: NodeJS.ProcessEnv = process.env): Record<strin
     // Work left running after a turn would slip past the checkpoint taken when the turn ends.
     CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1',
     CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+    // Without this, "@C:/some/file" in a prompt, such as in another AI's answer, sends that file along without asking the gate.
+    CLAUDE_CODE_DISABLE_ATTACHMENTS: '1',
   };
 }

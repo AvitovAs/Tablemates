@@ -12,3 +12,14 @@
   color: var(--white);
   text-align: center;
 }
+
+.panel p {
+  font-size: var(--text-small);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

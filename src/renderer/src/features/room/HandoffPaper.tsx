@@ -6,9 +6,16 @@ import { RichText } from '../chat/RichText';
 import { usePaperPosition } from './use-paper-position';
 import styles from './HandoffPaper.module.css';
 
+interface Props {
+  handoff: Handoff;
+  /** False when it was already there as the room opened, so it does not slide. */
+  arriving: boolean;
+  stage: RefObject<HTMLElement | null>;
+}
+
 /** The newest handoff, as a yellow paper that slides from the giver to the taker. Give it key={handoff.id}. */
-export function HandoffPaper({ handoff, stage }: { handoff: Handoff; stage: RefObject<HTMLElement | null> }) {
-  const [sent, setSent] = useState(false);
+export function HandoffPaper({ handoff, arriving, stage }: Props) {
+  const [sent, setSent] = useState(!arriving);
   const [reading, setReading] = useState(false);
   const paper = useRef<HTMLButtonElement>(null);
   const who = useWho();
@@ -26,7 +33,7 @@ export function HandoffPaper({ handoff, stage }: { handoff: Handoff; stage: RefO
       <button
         ref={paper}
         type="button"
-        className={styles.paper}
+        className={arriving ? styles.arriving : styles.paper}
         style={position ?? { visibility: 'hidden' }}
         title={`${route}. Open to read it.`}
         onClick={() => setReading(true)}

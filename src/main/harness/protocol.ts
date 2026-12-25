@@ -1,6 +1,6 @@
 /** The few lines an AI can end its answer with, so that the harness knows what to do next. */
 
-export interface ParsedQuestion {
+interface ParsedQuestion {
   text: string;
   options: string[];
 }
@@ -22,10 +22,10 @@ const LONGEST_QUESTION = 400;
 /**
  * An AI that forgets the QUESTION: line often sends the question alone, sometimes with the choices
  * listed under it. Only a whole answer of that shape counts. One with a verdict in it never does, so
- * that a review or a critique is not lost.
+ * that a review is not lost.
  */
 function onlyAsks(answer: string): ParsedQuestion | null {
-  if (answer.includes('```') || /\b(VERDICT|AGREED)\**:/i.test(answer)) return null;
+  if (answer.includes('```') || /\bVERDICT\**:/i.test(answer)) return null;
   const lines = answer.trim().split(/\r?\n/);
   const listStart = lines.findIndex((line) => LIST_LINE.test(line));
   const end = listStart < 0 ? lines.length : listStart;
@@ -41,20 +41,22 @@ function onlyAsks(answer: string): ParsedQuestion | null {
   return options.every(Boolean) ? { text, options } : null;
 }
 
+/** The files an AI asks to see, when it ends its answer with a "NEED FILES:" line. */
+export function parseFileRequest(answer: string): string[] {
+  const line = lastLine(answer, /^[\s*]*NEED[ _]FILES\**:\**(.*)$/)?.[1] ?? '';
+  const paths = line.split(',').map((path) => unbold(path).replace(/^`|`$/g, ''));
+  return paths.filter((path) => path && !/^(none|nothing|n\/a|no)\.?$/i.test(path));
+}
+
 /** Takes off the stars that bold text leaves at either end. A star in a path, as in "src/*", stays. */
 function unbold(text: string): string {
   return text.trim().replace(/^\*\*(?!\/)|(?<![/\\])\*+$/g, '').trim();
 }
 
 export function parseVerdict(answer: string): 'approve' | 'fixes' | null {
-  const word = lastLine(answer, /^[\s*]*VERDICT:[\s*]*(APPROVE|FIXES)[\s*.]*$/i)?.[1];
+  const word = lastLine(answer, /^[\s*#>]*VERDICT[\s*]*:[\s*]*(APPROVE|FIXES)D?[\s*.!]*(\(no fixes\)[\s*.]*)?$/i)?.[1];
   if (!word) return null;
   return word.toUpperCase() === 'APPROVE' ? 'approve' : 'fixes';
-}
-
-export function parseAgreed(answer: string): boolean | null {
-  const word = lastLine(answer, /^[\s*]*AGREED:[\s*]*(yes|no)[\s*.]*$/i)?.[1];
-  return word ? word.toLowerCase() === 'yes' : null;
 }
 
 /** The last matching line, not counting lines inside code blocks. */

@@ -1,28 +1,34 @@
-import { EXECUTOR_AGENT } from '@shared/agents';
+import type { Task } from '@shared/tasks';
 import { systemPrompt, inputFrom, reportPrompt } from './prompts';
 import { clip } from './text';
 import type { Work } from './work';
 
-/** The last message of a request: what was done and what is left. */
+/** Ends a request that needs a last word: one with several separate answers, or one that failed. */
 export async function report(work: Work, succeeded: boolean): Promise<void> {
   const { run, caller, tasks } = work;
-  // One task has already said what it did, so another turn would add nothing.
-  if (tasks.length > 1 && caller.canWork(EXECUTOR_AGENT) && !caller.limit.isReached()) {
+  // An answer that joins the others is already in the chat, so another turn would only repeat it.
+  if (separateAnswers(tasks) > 1 && caller.canWork(run.lead) && !caller.limit.isReached()) {
     try {
       const { text } = await caller.call({
-        agentId: EXECUTOR_AGENT,
+        agentId: run.lead,
         step: 'Writing the report',
         system: systemPrompt('lead', run.deps.getSettings()),
         prompt: reportPrompt(work.request, outcomes(work)),
-        work: caller.textWork(EXECUTOR_AGENT),
+        work: caller.textWork(run.lead),
       });
-      run.say(EXECUTOR_AGENT, text);
+      run.say(run.lead, text);
       return;
     } catch (error) {
       if (run.signal.aborted) throw error;
     }
   }
-  run.say('harness', simpleReport(work, succeeded));
+  if (separateAnswers(tasks) > 1 || !succeeded) run.say('harness', simpleReport(work, succeeded));
+}
+
+/** How many answers no later task has used. A check of the work is not an answer of its own. */
+function separateAnswers(tasks: Task[]): number {
+  const work = tasks.filter((t) => !t.reviews);
+  return work.filter((t) => !work.some((other) => other.dependsOn.includes(t.id))).length;
 }
 
 function outcomes({ run, tasks, results }: Work): string[] {

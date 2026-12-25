@@ -1,4 +1,5 @@
-import { stopped } from './text';
+import type { ApprovalAnswer } from '@shared/events';
+import { stoppedError } from '../connectors/connector';
 
 /** Things waiting for the user, held as promises. Stopping the request rejects them. */
 
@@ -8,17 +9,17 @@ export interface Waiting<T> {
    * the signal ended the wait.
    */
   wait(id: string, signal: AbortSignal, settled?: (value?: T) => void): Promise<T>;
-  /** False when nothing with this id is waiting. */
-  resolve(id: string, value: T): boolean;
+  /** Does nothing when nothing with this id is waiting. */
+  resolve(id: string, value: T): void;
 }
 
 export interface WaitingRoom {
   questions: Waiting<string>;
-  approvals: Waiting<boolean>;
+  approvals: Waiting<ApprovalAnswer>;
 }
 
 export function createWaitingRoom(): WaitingRoom {
-  return { questions: createWaiting<string>(), approvals: createWaiting<boolean>() };
+  return { questions: createWaiting<string>(), approvals: createWaiting<ApprovalAnswer>() };
 }
 
 function createWaiting<T>(): Waiting<T> {
@@ -26,10 +27,10 @@ function createWaiting<T>(): Waiting<T> {
   return {
     wait: (id, signal, settled) =>
       new Promise((resolve, reject) => {
-        if (signal.aborted) return reject(stopped());
+        if (signal.aborted) return reject(stoppedError());
         const abort = () => {
           pending.delete(id);
-          reject(stopped());
+          reject(stoppedError());
           settled?.();
         };
         signal.addEventListener('abort', abort, { once: true });
@@ -40,10 +41,6 @@ function createWaiting<T>(): Waiting<T> {
           settled?.(value);
         });
       }),
-    resolve(id, value) {
-      const answer = pending.get(id);
-      answer?.(value);
-      return answer !== undefined;
-    },
+    resolve: (id, value) => pending.get(id)?.(value),
   };
 }

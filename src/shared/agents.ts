@@ -25,6 +25,8 @@ export interface AgentHealth {
   version?: string;
   /** Plain-English explanation, including what to do when the state is not 'ready'. */
   detail: string;
+  /** Not looked at yet, so the state means nothing. */
+  checking?: true;
 }
 
 /** The result of asking an agent to break the rules and checking that it could not. */
@@ -34,6 +36,10 @@ export interface LockTestResult {
   at: string;
   /** The program version that was tested. A new version must be tested again. */
   version?: string;
+  /** True when the test could not show either way, so the lock may well be fine. */
+  unsure?: boolean;
+  /** The chosen model that was tested. Missing for the program's own choice. */
+  model?: string;
   detail: string;
 }
 
@@ -42,7 +48,7 @@ export interface AgentInfo {
   profile: AgentProfile;
   health: AgentHealth;
   /** Claude is the executor, so it has no lock to test. */
-  lockTest: LockTestResult | 'not-needed' | 'not-tested';
+  lockTest: LockTestResult | 'not-needed' | 'not-tested' | 'testing';
   /** True when the agent may be given work: healthy, and its lock test passed. */
   canWork: boolean;
   /** True for AIs the user added on the Team screen. */

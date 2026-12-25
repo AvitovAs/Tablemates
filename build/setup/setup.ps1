@@ -11,6 +11,7 @@ param(
 )
 
 $SignInMinutes = 5
+$CheckSeconds = 20
 
 function Say([string]$Text, [string]$Color = 'Gray') { Write-Host $Text -ForegroundColor $Color }
 
@@ -49,16 +50,20 @@ function Read-Output([string]$Program, [string[]]$Arguments) {
   $process = [System.Diagnostics.Process]::Start($start)
   $process.StandardInput.Close()
   $errors = $process.StandardError.ReadToEndAsync()
-  $said = $process.StandardOutput.ReadToEnd()
-  $process.WaitForExit()
-  [pscustomobject]@{ Code = $process.ExitCode; Text = $said + $errors.Result }
+  $said = $process.StandardOutput.ReadToEndAsync()
+  # Without internet a program may never answer.
+  if (-not $process.WaitForExit($CheckSeconds * 1000)) { $process.Kill(); return [pscustomobject]@{ Code = -1; Text = '' } }
+  [pscustomobject]@{ Code = $process.ExitCode; Text = $said.Result + $errors.Result }
 }
 function Test-ClaudeSignedIn([string]$Program) { (Read-Output $Program 'auth', 'status').Text -match '"loggedIn":\s*true' }
 function Test-CodexSignedIn([string]$Program) {
   $status = Read-Output $Program 'login', 'status'
   $status.Code -eq 0 -and $status.Text -match 'logged in' -and $status.Text -notmatch 'not logged in'
 }
-function Test-AgySignedIn([string]$Program) { (Read-Output $Program 'models').Code -eq 0 }
+function Test-AgySignedIn([string]$Program) {
+  $models = Read-Output $Program 'models'
+  $models.Code -eq 0 -and [bool]$models.Text.Trim()
+}
 
 # --- Installing and signing in ---
 
@@ -70,8 +75,9 @@ function Install-Package([string]$Id) {
   winget install --id $Id --exact --source winget | Out-Host
 }
 
-function Open-ClaudeSignIn([string]$Program) { & $Program auth login | Out-Host }
-function Open-CodexSignIn([string]$Program) { & $Program login | Out-Host }
+function Say-Browser { Say '  Sign in in your browser. Closed that page too early? Close this window and open "Tablemates Setup" in the Start menu.' }
+function Open-ClaudeSignIn([string]$Program) { Say-Browser; & $Program auth login | Out-Host }
+function Open-CodexSignIn([string]$Program) { Say-Browser; & $Program login | Out-Host }
 
 # Antigravity has no sign-in command: it asks when it opens. So open it, and wait until it says it is signed in.
 function Open-AgySignIn([string]$Program) {
@@ -95,7 +101,7 @@ function Get-Tool([string]$Name, [string]$Command, [string]$Package, [string]$Wh
   if ($program) { Say "  [ok] $Name is installed" Green; return $program }
   Say "  [  ] $Name is not installed. $Why" Yellow
   if ($CheckOnly) { return }
-  if ((Read-Host "       Install it now from its maker, under its maker's terms? [Y/n]") -match '^\s*n') { return }
+  if ((Read-Host "       Install it now? It is free, and its maker's terms apply. Press Enter for yes, or type n for no") -match '^\s*n') { return }
   Install-Package $Package
   $program = Find-Program $Command
   if ($program) { Say "  [ok] $Name is installed" Green } else { Say "  [!!] $Name could not be installed" Red }
@@ -108,7 +114,7 @@ function Confirm-SignIn([string]$Name, [string]$Program, [string]$Test, [string]
   if (& $Test $Program) { Say "  [ok] $Name is signed in" Green; return $true }
   Say "  [  ] $Name is not signed in" Yellow
   if ($CheckOnly) { return $false }
-  if ((Read-Host '       Open its sign-in now? [Y/n]') -match '^\s*n') { return $false }
+  if ((Read-Host '       Open its sign-in now? Press Enter for yes, or type n for no') -match '^\s*n') { return $false }
   & $Open $Program
   $ready = & $Test $Program
   if ($ready) { Say "  [ok] $Name is signed in" Green } else { Say "  [!!] $Name is still not signed in" Red }
@@ -118,7 +124,7 @@ function Confirm-SignIn([string]$Name, [string]$Program, [string]$Test, [string]
 function Start-Setup {
   Say "`nTablemates setup`n" Cyan
   Say '1. Programs'
-  $git = Get-Tool 'Git' 'git' 'Git.Git' "Undo and Claude's commands need it."
+  $git = Get-Tool 'Git' 'git' 'Git.Git' 'Without it there is no Undo, and Claude cannot run or test its work.'
   $agy = Get-Tool 'Antigravity' 'agy' 'Google.AntigravityCLI' 'It is one of the three AIs.'
   Say '  Claude and ChatGPT (Codex) come with the app.'
 
@@ -130,11 +136,11 @@ function Start-Setup {
 
   Say ''
   if ($git -and $claude -and $codex -and $google) { Say 'Everything is ready.' Green; $code = 0 }
-  elseif ($claude) { Say 'Tablemates can start, but something above is missing. Run this setup again to finish.' Yellow; $code = 1 }
+  elseif ($claude) { Say 'Tablemates is ready to start. Something above was skipped. To add it later, open Tablemates Setup in the Start menu.' Yellow; $code = 1 }
   else { Say 'Tablemates needs Claude to be signed in before it can work. Run this setup again.' Red; $code = 2 }
   if ($CheckOnly) { return $code }
 
-  Say 'In the app: choose a project folder, then open Team and run the lock tests.'
+  Say 'In the app: choose a project folder. ChatGPT and Antigravity then take a short safety test by themselves.'
   $app = Join-Path $PSScriptRoot '..\..\Tablemates.exe'
   if (Test-Path $app) {
     Read-Host 'Press Enter to open Tablemates' | Out-Null

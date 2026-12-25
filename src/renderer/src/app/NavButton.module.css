@@ -34,10 +34,10 @@
   right: 8px;
   min-width: 22px;
   padding: 0 5px;
-  border: 2px solid var(--white);
+  border: 2px solid var(--surface);
   border-radius: 12px;
   background: var(--waiting);
-  color: var(--ink);
+  color: var(--on-bright);
   font-size: 12px;
   line-height: 18px;
   text-align: center;

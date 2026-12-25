@@ -22,7 +22,7 @@ export interface Executor {
 }
 
 export interface Turn {
-  /** Standing instructions: the role, the house rules and the shared brief. */
+  /** Standing instructions: the role, the house rules and the project's notes. */
   system: string;
   prompt: string;
   signal: AbortSignal;
@@ -31,6 +31,8 @@ export interface Turn {
   schema?: Record<string, unknown>;
   /** Stop the turn when its estimated cost passes this. Ignored by AIs that do not report a cost. */
   maxCostUsd?: number;
+  /** The model the user chose for this AI. Missing means the program's own choice. */
+  model?: string;
 }
 
 export interface ExecutorTurn extends Turn {
@@ -44,6 +46,8 @@ export type Progress =
   /** What the AI is doing now, in a few words. */
   | { kind: 'step'; text: string }
   | { kind: 'helper'; helper: Helper }
+  /** A command that was run, and whether it succeeded. */
+  | { kind: 'command'; command: string; passed: boolean }
   /** The AI tried to use a tool and was blocked. Used by the lock test. */
   | { kind: 'blocked'; detail: string };
 
@@ -71,4 +75,8 @@ export class ConnectorError extends Error {
     super(message);
     this.name = 'ConnectorError';
   }
+}
+
+export function stoppedError(): ConnectorError {
+  return new ConnectorError('stopped', 'Stopped');
 }

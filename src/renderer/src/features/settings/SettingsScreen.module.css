@@ -1,0 +1,43 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.row input[type='number'] {
+  flex: none;
+  width: 96px;
+}
+
+.row select {
+  flex: none;
+  width: auto;
+}
+
+.row input[type='checkbox'] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent-text);
+}
+
+.wrong {
+  color: var(--failed-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

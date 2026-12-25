@@ -28,7 +28,7 @@ export function parseMention(message: string, seats: { id: AgentId; name: string
 }
 
 /** The one task made for an AI that was called by name. */
-export function mentionTask(mention: Mention, roles: Settings['roles'], requestId: string, id: string): Task {
+export function mentionTask(mention: Mention, roles: Settings['roles'], requestId: string, id: string, projectFiles: string[]): Task {
   const active = ROLES.filter((r) => r.id !== 'lead' && roles[r.id].enabled);
   const held =
     active.find((r) => roles[r.id].agents[0] === mention.agentId) ?? active.find((r) => roles[r.id].agents.includes(mention.agentId));
@@ -40,7 +40,14 @@ export function mentionTask(mention: Mention, roles: Settings['roles'], requestI
     role: mention.agentId === EXECUTOR_AGENT ? 'executor' : (held?.id ?? 'coder'),
     agents: [mention.agentId],
     mode: 'solo',
+    direct: true,
     dependsOn: [],
-    files: [],
+    files: projectFiles.filter((path) => names(mention.rest, path)),
   };
+}
+
+/** True when the message names the file, as "src/app.ts" or as "app.ts". */
+function names(message: string, path: string): boolean {
+  const words = message.replaceAll('\\', '/').split(/[\s`'"(),]+/).map((word) => word.replace(/^\.\/|[.:;!?]+$/g, ''));
+  return words.some((word) => word.includes('.') && (path === word || path.endsWith(`/${word}`)));
 }

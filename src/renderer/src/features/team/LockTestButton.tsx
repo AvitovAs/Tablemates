@@ -15,8 +15,8 @@ export function LockTestButton({ agentId, name }: { agentId: AgentId; name: stri
 
   return (
     <div>
-      <Button tone="primary" disabled={busy} onClick={test}>
-        {busy ? 'Testing…' : 'Run lock test'}
+      <Button small disabled={busy} onClick={test}>
+        {busy ? 'Testing…' : 'Run the safety test'}
       </Button>
       <p role="status">
         <small>

@@ -7,10 +7,8 @@ import { parseAgyLine } from './parse';
 import { antigravityProfile } from './profile';
 import { agyProgram } from './program';
 
-export interface AntigravityOptions {
+interface AntigravityOptions {
   workDir: string;
-  /** Left to Antigravity's own default when missing. */
-  model?: string;
 }
 
 export function createAntigravityConnector(options: AntigravityOptions): Connector {
@@ -22,7 +20,7 @@ export function createAntigravityConnector(options: AntigravityOptions): Connect
   };
 }
 
-async function runAgy({ workDir, model }: AntigravityOptions, turn: Turn): Promise<TurnResult> {
+async function runAgy({ workDir }: AntigravityOptions, turn: Turn): Promise<TurnResult> {
   const program = agyProgram();
   if (!program) throw new ConnectorError('missing', 'Antigravity is not installed');
 
@@ -33,7 +31,7 @@ async function runAgy({ workDir, model }: AntigravityOptions, turn: Turn): Promi
     return await runLocked({
       name: antigravityProfile.name,
       program,
-      args: agyArgs({ settings: settings.path, schema: schema?.path }, model),
+      args: agyArgs({ settings: settings.path, schema: schema?.path }, turn.model),
       cwd: folder.dir,
       stdin: agyInput(`${turn.system}\n\n${turn.prompt}`),
       turn,

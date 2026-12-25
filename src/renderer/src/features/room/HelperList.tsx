@@ -16,8 +16,7 @@ export function HelperList({ owner, helpers }: { owner: string; helpers: Helper[
             <StatusSign state={helper.state} />
             <div>
               <strong dir="auto">{helper.name}</strong>
-              <p dir="auto">{helper.text}</p>
-              {helper.state === 'unknown' && <p>{SIGN_WORDS.unknown}</p>}
+              <p dir="auto">{helper.text || SIGN_WORDS[helper.state]}</p>
             </div>
           </li>
         ))}

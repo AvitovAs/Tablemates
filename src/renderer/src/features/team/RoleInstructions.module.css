@@ -2,11 +2,6 @@
   font-size: var(--text-small);
 }
 
-.details summary {
-  font-weight: 800;
-  cursor: pointer;
-}
-
 .details textarea {
   margin: 8px 0;
 }
