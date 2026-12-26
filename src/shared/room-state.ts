@@ -9,6 +9,7 @@ import type {
   Helper,
   Question,
   RequestOutcome,
+  Tried,
 } from './events';
 import type { Task, TaskStatus } from './tasks';
 
@@ -43,6 +44,8 @@ export interface Check {
   errors?: string[];
   /** How many pixels the page sticks out at the side on a phone. */
   phone?: number;
+  /** What happened when the app used the page. */
+  tried?: Tried;
   /** Run since the task's last recorded changes. */
   fresh: boolean;
 }

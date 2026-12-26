@@ -1,6 +1,6 @@
 import { Button } from '../../ui/Button';
 import { useRun } from '../../ui/Toasts';
-import type { Changes } from './changes';
+import { triedLine, type Changes } from './changes';
 import { TaskChanges } from './TaskChanges';
 import styles from './ChangesCard.module.css';
 
@@ -45,7 +45,7 @@ export function ChangesCard({ changes }: { changes: Changes }) {
           ))}
         </ul>
       )}
-      {!undone && !failed.length && checks.length > 0 && checks.every((c) => c.page) && <p>Nobody has clicked through it yet, so try it.</p>}
+      {!undone && !failed.length && checks.length > 0 && checks.every((c) => c.page) && <p>{triedLine(checks)}</p>}
       {tasks.map((task) => (
         <TaskChanges key={task.taskId} task={task} only={tasks.length === 1} />
       ))}

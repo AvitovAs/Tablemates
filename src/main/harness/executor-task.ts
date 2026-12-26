@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { EXECUTOR_AGENT } from '@shared/agents';
+import type { Check } from '@shared/room-state';
 import type { Task } from '@shared/tasks';
 import { isWebPage } from '@shared/web-page';
 import { ConnectorError, type Turn, type TurnResult } from '../connectors/connector';
 import { openGate, type Authorize } from '../gate/gate';
 import { failedPrompt, systemPrompt } from './prompts';
-import { checksOf, contextFor, type TaskResult, type Work } from './work';
+import { parseWalk, withoutWalk, type Walk } from './walk';
+import { checksOf, contextFor, describeTried, type TaskResult, type Work } from './work';
 
 /** Work on the PC: Claude only, behind the gate, between two checkpoints. */
 
@@ -13,29 +15,35 @@ type Diffs = Pick<TaskResult, 'diff' | 'lastDiff'>;
 
 /**
  * `since` is an earlier state of the project, for fixes: what is returned then holds every change after it.
- * When a check fails at the end, Claude gets one more try.
+ * When a check fails at the end, Claude gets one more try. A walk that failed gets it only in new work: a reviewer sees the later ones.
  */
 export async function runExecutor(work: Work, task: Task, prompt: string, step: string, since?: string): Promise<TaskResult> {
   const first = await workOnce(work, task, prompt, step, since);
   const failed = checksOf(work, task).filter((c) => !c.passed);
+  const stuck = since ? [] : checksOf(work, task).filter((c) => c.passed && c.tried?.outcome === 'failed');
   // When you called Claude by name, you may want only the result.
-  if (!failed.length || task.direct) return first;
-  const again = failedPrompt(contextFor(work, task, true), first.text, failed.map((c) => [`${c.command} failed`, ...(c.errors ?? [])].join('\n')));
+  if ((!failed.length && !stuck.length) || task.direct) return first;
+  const errors = failed.map((c) => [`${c.command} failed`, ...(c.errors ?? [])].join('\n'));
+  const again = failedPrompt(contextFor(work, task, true), first.text, errors, stuck.map(describeWalk));
   try {
     const second = await workOnce(work, task, again, 'Fixing what failed', first.before);
-    return { ...second, text: `${first.text}\n\n${second.text}`, lastDiff: [first.lastDiff, second.lastDiff].filter(Boolean).join('\n') || undefined };
+    // When only the walk was wrong, there is nothing new to tell: the user does not know about walks.
+    const text = failed.length || second.lastDiff ? `${first.text}\n\n${second.text}` : first.text;
+    return { ...second, text, lastDiff: [first.lastDiff, second.lastDiff].filter(Boolean).join('\n') || undefined };
   } catch (error) {
     if (error instanceof ConnectorError && error.code === 'stopped') throw error;
     // The new changes wiped these results, but nothing says that they are fixed.
     const known = new Set(checksOf(work, task).map((c) => c.command));
-    for (const { fresh: _fresh, ...check } of failed.filter((c) => !known.has(c.command))) {
+    for (const { fresh: _fresh, ...check } of [...failed, ...stuck].filter((c) => !known.has(c.command))) {
       work.run.deps.emit({ type: 'check.run', taskId: task.id, ...check });
     }
     // What the second try changed before it broke off is in the files, so the reviewer has to see it.
-    const failures = `The second try broke off. Still failing: ${failed.map((c) => c.command).join(', ')}`;
-    return { ...first, text: `${first.text}\n\n${failures}`, ...(await changesSince(work, first)) };
+    const failures = failed.length ? `\n\nThe second try broke off. Still failing: ${failed.map((c) => c.command).join(', ')}` : '';
+    return { ...first, text: `${first.text}${failures}`, ...(await changesSince(work, first)) };
   }
 }
+
+const describeWalk = ({ command, tried }: Check) => `${command}: ${tried ? describeTried(tried) : ''}`;
 
 async function changesSince({ run }: Work, { before, diff }: TaskResult): Promise<Diffs> {
   if (!before) return {};
@@ -69,13 +77,16 @@ async function workOnce(work: Work, task: Task, prompt: string, step: string, si
   };
 
   let text = '';
+  let walk: Walk | undefined;
   let changed: Diffs = {};
   try {
     const system = systemPrompt('executor', settings);
-    text = await ask({ agentId: EXECUTOR_AGENT, taskId: task.id, step, system, prompt, work: execute });
+    const answer = await ask({ agentId: EXECUTOR_AGENT, taskId: task.id, step, system, prompt, work: execute });
+    walk = parseWalk(answer);
+    text = withoutWalk(answer);
   } finally {
     // Also after a failure or a stop: whatever was changed by then can still be undone.
-    if (before) changed = await saveCheckpoint(work, task, before, since);
+    if (before) changed = await saveCheckpoint(work, task, before, since, walk);
   }
   return { agentId: EXECUTOR_AGENT, text, ...changed, before: since ?? before };
 }
@@ -106,7 +117,7 @@ async function snapshot({ run }: Work, task: Task): Promise<string | undefined> 
 }
 
 /** Returns what changed, and records it so that it can be undone. */
-async function saveCheckpoint(work: Work, task: Task, before: string, since?: string): Promise<Diffs> {
+async function saveCheckpoint(work: Work, task: Task, before: string, since?: string, walk?: Walk): Promise<Diffs> {
   const { run } = work;
   const { checkpoints, emit } = run.deps;
   try {
@@ -114,8 +125,9 @@ async function saveCheckpoint(work: Work, task: Task, before: string, since?: st
     const { files: changed, added, diff } = await checkpoints.changes(run.projectDir, before, after);
     const files = changed.filter((file) => !(added.includes(file) && run.deps.wasPasted(run.projectDir, file)));
     const all = since ? await checkpoints.changes(run.projectDir, since, after) : { files, diff };
+    // A corrected walk is taken too, although no file changed.
+    if (files.length || walk) await checkPages(work, task, all.files, walk);
     if (files.length) {
-      await checkPages(work, task, all.files);
       const checkpoint = { id: randomUUID(), requestId: run.requestId, taskId: task.id, before, after, files };
       emit({ type: 'checkpoint.made', checkpoint });
     }
@@ -130,11 +142,16 @@ async function saveCheckpoint(work: Work, task: Task, before: string, since?: st
 
 const MAX_PAGES = 3;
 
-/** Opens the pages the task made, so that a broken one is found before you see it. */
-async function checkPages({ run }: Work, task: Task, files: string[]): Promise<void> {
+/** Opens the pages the task made and uses the one that has a walk, so that a broken one is found before you see it. */
+async function checkPages(work: Work, task: Task, files: string[], walk?: Walk): Promise<void> {
+  const { run } = work;
   if (run.signal.aborted) return;
-  for (const file of files.filter(isWebPage).slice(0, MAX_PAGES)) {
-    const result = await run.deps.checkPage(run.projectDir, file).catch(() => undefined);
+  const pages = files.filter(isWebPage);
+  for (const file of pages.slice(0, MAX_PAGES)) {
+    // After a round of fixes the page must still pass its last walk.
+    const last = checksOf(work, task).find((c) => c.command === file)?.tried?.steps;
+    const steps = walk && (walk.file === file || pages.length === 1) ? walk.steps : last;
+    const result = await run.deps.checkPage(run.projectDir, file, steps).catch(() => undefined);
     if (result) run.deps.emit({ type: 'check.run', taskId: task.id, command: file, passed: !result.errors.length, page: true, ...result });
   }
 }

@@ -45,7 +45,7 @@ Claude reads, edits and runs known tests inside the project folder without askin
 
 When a request ends, a card in the chat says how it went. **Open it** opens a finished web page, and **Open the folder** shows the files. While another AI still checks a page, you can look at it already.
 
-The card lists only checks that really happened: the builds and tests Claude ran, and web pages. The app opens each finished page itself, out of sight and without internet, and looks for errors. When a check fails, Claude gets one more try before the others see the work. A page that needs a server or the internet is not checked this way.
+The card lists only checks that really happened: the builds and tests Claude ran, and web pages. The app opens each finished page itself, out of sight and without internet, and looks for errors. When Claude says how to use a new page, the app also tries that one example: it types, clicks, closes the page and opens it again. When something goes wrong, Claude gets one more try before the others see the work. One example is not everything, so try the page yourself too. A page that needs a server or the internet is not checked this way.
 
 ## Undo
 

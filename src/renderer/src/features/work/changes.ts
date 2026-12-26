@@ -29,6 +29,14 @@ export function lastChecks(tasks: TaskView[]): TaskView['checks'] {
   return [...new Map(inOrder.flatMap((t) => t.checks).map((c) => [c.command, c])).values()];
 }
 
+/** Says what the app tried in the pages by itself, and never more than that. */
+export function triedLine(checks: TaskView['checks']): string {
+  const outcomes = checks.flatMap((c) => (c.tried ? [c.tried.outcome] : []));
+  if (outcomes.includes('failed')) return 'The app got stuck when it tried it, so try the main steps yourself.';
+  if (outcomes.includes('worked')) return 'The app tried one example and it worked. Try the rest yourself.';
+  return 'Nobody has clicked through it yet, so try it.';
+}
+
 /** What a request that has ended changed. Undefined when that is nothing. */
 export function changesOf(room: RoomState, requestId: string): Changes | undefined {
   const request = room.requests.find((r) => r.id === requestId);

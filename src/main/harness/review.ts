@@ -7,7 +7,7 @@ import { runExecutor } from './executor-task';
 import { fixPrompt, reviewPrompt, systemPrompt, verdictPrompt } from './prompts';
 import { parseVerdict } from './protocol';
 import { askSeat } from './specialist';
-import { checksOf, contextFor, fullResult, postAnswer, type TaskResult, type Work } from './work';
+import { checksOf, contextFor, describeTried, fullResult, postAnswer, type TaskResult, type Work } from './work';
 
 /** Check, fix, check again, until the reviewer approves or the user decides. */
 
@@ -30,8 +30,10 @@ export async function runReview(work: Work, review: Task, target: Task): Promise
     const changed = fullResult(current, askedFor !== undefined);
     const prompt = reviewPrompt(contextFor(work, review), run.nameOf(current.agentId), changed, checks, askedFor);
     const answer = await askSeat(work, review, 0, prompt, 'Checking the work', target.agents.slice(0, 1));
-    postAnswer(work, review, answer);
     let verdict = parseVerdict(answer.text);
+    const forUser = verdict === 'fixes' ? sentenceBeforeList(answer.text) : undefined;
+    // The fixes are written for the builder. They are on the paper that is passed on.
+    postAnswer(work, review, forUser ? { ...answer, text: forUser } : answer);
     // Guessing would send good work back, so the reviewer is asked. No clear answer still counts as fixes.
     verdict ??= await askForVerdict(work, review, answer);
     if (verdict === 'approve') return approve(work, target, answer);
@@ -65,11 +67,19 @@ export async function runReview(work: Work, review: Task, target: Task): Promise
   }
 }
 
-function describeCheck({ command, passed, page, phone }: Check): string {
+/** The one sentence before a numbered list. */
+function sentenceBeforeList(text: string): string | undefined {
+  const [first = '', next = ''] = text.trim().split(/\n\s*\n|\n(?=\s*1[.)])/);
+  return /^\s*1[.)]/.test(next) && !/^[#\d*-]|`|\n/.test(first) ? first : undefined;
+}
+
+function describeCheck({ command, passed, page, phone, tried }: Check): string {
   if (!page) return `${command}: ${passed ? 'passed' : 'failed'}`;
   const opened = `${command}: ${passed ? 'opens without errors' : 'shows errors'}`;
-  if (phone === undefined) return opened;
-  return `${opened}, and on a phone (375 px wide) ${phone ? `it is ${phone} px too wide` : 'nothing sticks out at the side'}`;
+  const small = phone === undefined ? '' : `, and on a phone (375 px wide) ${phone ? `it is ${phone} px too wide` : 'nothing sticks out at the side'}`;
+  if (!tried) return `${opened}${small}`;
+  const doubt = tried.outcome === 'worked' ? '' : ' The builder wrote these steps, so they may be wrong and the page right: only a wrong page needs a fix.';
+  return `${opened}${small}. Then ${describeTried(tried)}${doubt}`;
 }
 
 /** Asks the AI that wrote the review, and nobody else. */

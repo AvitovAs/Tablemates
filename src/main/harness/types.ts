@@ -1,5 +1,5 @@
 import type { AgentId, AgentInfo } from '@shared/agents';
-import type { ApprovalAnswer, HarnessEvent } from '@shared/events';
+import type { ApprovalAnswer, HarnessEvent, Tried } from '@shared/events';
 import type { RoomState } from '@shared/room-state';
 import type { Settings } from '@shared/settings';
 import type { Connector, Executor } from '../connectors/connector';
@@ -9,6 +9,8 @@ export interface PageResult {
   errors: string[];
   /** How many pixels it sticks out at the side on a phone. */
   phone?: number;
+  /** What happened when the app used the page itself. */
+  tried?: Tried;
 }
 
 /** Everything the harness needs, handed to it from outside. */
@@ -23,8 +25,8 @@ export interface HarnessDeps {
   /** Claude. */
   executor: Executor;
   checkpoints: CheckpointStore;
-  /** Opens a web page of the project out of sight. Undefined when that proves nothing. */
-  checkPage(projectDir: string, file: string): Promise<PageResult | undefined>;
+  /** Opens a web page of the project out of sight, and does the steps in it. Undefined when that proves nothing. */
+  checkPage(projectDir: string, file: string, steps?: string[]): Promise<PageResult | undefined>;
   /** True for a picture that the user pasted. It can look like a change of Claude's. */
   wasPasted(projectDir: string, file: string): boolean;
   onLockBroken(agentId: AgentId, detail: string): void;

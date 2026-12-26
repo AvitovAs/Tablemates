@@ -1,4 +1,5 @@
 import type { AgentId } from '@shared/agents';
+import type { Tried } from '@shared/events';
 import type { Task } from '@shared/tasks';
 import type { AgentCaller } from './agent-caller';
 import type { Ask } from './ask-agent';
@@ -49,6 +50,13 @@ export function postAnswer({ run, tasks }: Work, task: Task, { agentId, text }: 
 /** The builds, tests and pages that were really checked, with their last result. */
 export function checksOf({ run }: Work, task: Task) {
   return run.deps.getRoom().tasks.find((t) => t.id === task.id)?.checks ?? [];
+}
+
+/** What the app did in a page and how it went, for an AI. */
+export function describeTried({ steps, outcome, stoppedAt, why }: Tried): string {
+  const did = `the app did these steps in it, with nothing saved before: ${steps.join('; ')}.`;
+  if (outcome === 'worked') return `${did} All of them worked.`;
+  return `${did} It ${outcome === 'failed' ? 'failed' : 'could not go on'}${stoppedAt ? ` at: ${stoppedAt}` : ''} (${why ?? 'unknown'}).`;
 }
 
 /** True when several AIs answer the same task, instead of one doing it. */

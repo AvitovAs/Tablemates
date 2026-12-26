@@ -1,7 +1,7 @@
 {
   "name": "tablemates",
   "productName": "Tablemates",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A conference room where several AIs work together, and only Claude can touch your PC.",
   "license": "MIT",
   "private": true,

@@ -54,7 +54,7 @@ To run the checks again, open **Tablemates Setup** in the Start menu. It skips w
 
 ## Good to know
 
-- **Checked work.** What the reviewer finds goes back to be fixed. The result card shows which tests really ran.
+- **Checked work.** The app opens a finished page and clicks through one example itself. What the reviewer finds goes back to be fixed. The result card shows what was really checked.
 - **You stay in charge.** Claude asks before it runs an unfamiliar command or leaves the project folder. Stop ends all work, and Undo puts the files back.
 - **Your team.** Choose who leads, plans, codes and reviews, pick their models, or add another AI, even one that runs on your own PC.
 

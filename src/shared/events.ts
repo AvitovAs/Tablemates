@@ -25,7 +25,7 @@ export type HarnessEvent =
   | { type: 'approval.resolved'; approvalId: string; approved: boolean }
   | { type: 'checkpoint.made'; checkpoint: Checkpoint }
   /** A build or test that Claude ran, or a web page that the app opened itself (`page`). */
-  | { type: 'check.run'; taskId: string; command: string; passed: boolean; page?: true; errors?: string[]; phone?: number }
+  | { type: 'check.run'; taskId: string; command: string; passed: boolean; page?: true; errors?: string[]; phone?: number; tried?: Tried }
   | { type: 'checkpoint.undone'; checkpointId: string }
   | { type: 'usage.added'; agentId: AgentId; tokens: number; costUsd?: number; taskId?: string; model?: string };
 
@@ -61,6 +61,16 @@ export interface Helper {
   /** 'unknown' is shown as "Status not reported". */
   state: 'thinking' | 'waiting' | 'done' | 'failed' | 'unknown';
   text: string;
+}
+
+/** What happened when the app used a finished page itself. */
+export interface Tried {
+  /** As Claude wrote them, such as: click "Add". */
+  steps: string[];
+  /** "failed" means that the page was used and did not do what the steps say. "untried" proves nothing about the page. */
+  outcome: 'worked' | 'failed' | 'untried';
+  stoppedAt?: string;
+  why?: string;
 }
 
 /** The label of a handoff that sends work back after a check. */
