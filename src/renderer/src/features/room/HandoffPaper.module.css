@@ -6,21 +6,22 @@
   align-items: center;
   gap: 8px;
   max-width: min(230px, 100%);
-  padding: 7px 14px 7px 10px;
+  min-height: 42px;
+  padding: 7px 16px 7px 12px;
   border: 0;
   border-radius: var(--radius-small);
   background: var(--paper);
+  box-shadow: 0 5px 0 var(--paper-edge);
   color: var(--on-bright);
   font-size: var(--text-small);
   font-weight: 800;
   white-space: nowrap;
-  transform: translateX(-50%) rotate(-1.5deg);
+  transform: translateX(-50%) rotate(-3deg);
 }
 
 .arriving {
-  transition:
-    left 1s ease-in-out,
-    top 1s ease-in-out;
+  /* Only sideways, so that it never crosses the cards behind it. */
+  transition: left 1s ease-in-out;
 }
 
 .paper svg,

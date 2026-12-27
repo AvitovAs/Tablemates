@@ -1,6 +1,8 @@
-import { packageFile } from '../../platform/package-file';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { findProgram, wingetFolders } from '../../platform/find-program';
 
-/** The Claude Code program that comes with the Agent SDK. */
+/** Claude Code, as the user installed it from Anthropic. The app does not bring its own. */
 export function claudeProgram(): string | undefined {
-  return packageFile('@anthropic-ai/claude-agent-sdk-win32-x64', 'claude.exe');
+  return findProgram('claude', [join(homedir(), '.local', 'bin'), ...wingetFolders('Anthropic.ClaudeCode')]);
 }

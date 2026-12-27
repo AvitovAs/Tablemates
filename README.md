@@ -2,35 +2,36 @@
 
 **Ask once. Claude, ChatGPT and Gemini do the work together, and you watch.**
 
-![The three AIs at their table, with a finished birthday page in the chat](docs/tablemates.png)
+![The three AIs at their table, with a finished memory game on the screen on the wall](docs/tablemates.png)
 
 You write what you want in one chat. The AI you choose as the lead decides who does each job. One writes, one builds, one checks, and you see the work move between them.
 
 **Claude is the only AI that can run commands or change files on your PC.** The others only send text, which Claude checks and applies.
 
-It is free and runs on Windows 11 with the AI plans you already have. You need a paid Claude plan. ChatGPT and Google's Antigravity are optional: each adds one more AI to the table.
+It is free and runs on Windows 11. You need a paid Claude plan. ChatGPT and Google's Antigravity are optional: each adds one more AI to the table.
+
+### [⬇ Download Tablemates for Windows](https://github.com/AvitovAs/Tablemates/releases/latest)
+
+First install the AIs' programs, as step 1 below shows.
 
 ## Install it
 
-You need:
+You need Windows 11 (64-bit), an internet connection and a paid Claude plan.
 
-- Windows 11 (64-bit) and about 2 GB of free space
-- An internet connection
-- A paid Claude plan. A ChatGPT account and a Google account are optional
+**1. Install the AIs' command-line programs (CLIs).** Open **Terminal** from the Start menu, paste a line and press Enter. Tablemates gives them a face, so you do not need their desktop apps. If Windows asks for permission, choose **Yes**. If `winget` is not recognized, go on to step 2: the setup says what to do.
 
-1. Download **Tablemates Setup** from [Releases](https://github.com/AvitovAs/Tablemates/releases) and run it. If there is no download yet, come back soon, or [run it from the source code](#run-it-from-the-source-code) if you are used to a terminal. Windows may say "Windows protected your PC", because the installer is not signed. If you trust where you got it, choose **More info**, then **Run anyway**. Without that button, Smart App Control is on, and this version cannot be installed on that PC.
-2. On the last page, choose whether you want a desktop icon. Leave **Set up the AIs** ticked and press **Finish**. The setup window opens and checks this PC:
+| Program | Needed? | Paste this | From its maker |
+| --- | --- | --- | --- |
+| Claude Code | Yes | `winget install --source winget Anthropic.ClaudeCode` | [Anthropic](https://code.claude.com/docs/en/setup) |
+| Git, for Undo and testing | Yes | `winget install --source winget Git.Git` | [Git](https://git-scm.com/download/win) |
+| Codex CLI, for ChatGPT | Optional | `winget install --source winget OpenAI.Codex` | [OpenAI](https://github.com/openai/codex) |
+| Antigravity CLI, for Gemini | Optional | `winget install --source winget Google.AntigravityCLI` | [Google](https://antigravity.google/docs/getting-started) |
 
-   | It checks | If it is missing |
-   | --- | --- |
-   | Git, a free helper program. Undo needs it, and so does Claude to test its work | Offers to install it from its maker |
-   | Antigravity's program | Offers to install it from Google |
-   | Claude's and ChatGPT's programs | Nothing to do, they come with the app |
-   | Whether you are signed in to each AI | Opens that sign-in, in your browser or its own window |
+**2. Install Tablemates.** Open the [download page](https://github.com/AvitovAs/Tablemates/releases/latest), download **Tablemates-Setup.exe** and run it. Windows may say "Windows protected your PC", because the installer is not signed. If you trust where you got it, choose **More info**, then **Run anyway**. Without that button, Smart App Control is on, and this version cannot be installed on that PC.
 
-3. Press Enter to open the app.
+**3. Sign in.** On the last page, leave **Set up the AIs** ticked and press **Finish**. A setup window checks each program, offers to install what is missing, and opens the sign-ins you still need. Then press Enter to open the app.
 
-To run the checks again, open **Tablemates Setup** in the Start menu. It skips whatever is already done.
+To add an AI later or run the checks again, open **Tablemates Setup** in the Start menu.
 
 ## First use
 
@@ -62,7 +63,7 @@ The [user guide](docs/USER_GUIDE.md) explains the rest: every feature, what it c
 
 ## Run it from the source code
 
-You also need [Node.js](https://nodejs.org) 24 or newer. Press **Code**, then **Download ZIP** on this page, unpack it, and open a terminal in that folder.
+Do step 1 above. You also need [Node.js](https://nodejs.org) 24 or newer. Press **Code**, then **Download ZIP** on this page, unpack it, and open a terminal in that folder.
 
 ```powershell
 npm install

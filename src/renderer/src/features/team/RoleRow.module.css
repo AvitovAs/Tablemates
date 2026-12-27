@@ -25,17 +25,22 @@
   width: 190px;
 }
 
+/* As wide as a list and its switch, and in line with the words in the lists. */
+.fixed {
+  flex: 0 1 254px;
+  padding-left: 16px;
+}
+
 .switch {
   flex: none;
-  width: 24px;
+}
+
+.switch:empty {
+  display: none;
 }
 
 .switch input {
   display: block;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  accent-color: var(--accent-text);
 }
 
 .more {

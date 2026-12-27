@@ -24,13 +24,6 @@
   width: auto;
 }
 
-.row input[type='checkbox'] {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  accent-color: var(--accent-text);
-}
-
 .wrong {
   color: var(--failed-text);
   font-size: var(--text-small);

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ChatMessage } from '@shared/events';
 import { useWho } from '../../app/agents-context';
-import { ColorDot } from '../../ui/ColorDot';
+import { Face } from '../room/Face';
 import { parseBlocks } from './rich-text';
 import { RichText } from './RichText';
 import styles from './Message.module.css';
@@ -17,7 +17,7 @@ export function Message({ message }: { message: ChatMessage }) {
   return (
     <article className={mine ? styles.mine : styles.theirs}>
       <h3 className={styles.author}>
-        <ColorDot color={author.color} />
+        {!mine && <Face who={author} />}
         <bdi>{author.name}</bdi>
       </h3>
       <div className={styles.body}>
@@ -31,7 +31,7 @@ export function Message({ message }: { message: ChatMessage }) {
           <ul className={styles.jobs}>
             {message.jobs.map((job, i) => (
               <li key={i}>
-                <ColorDot color={who(job.agentId).color} />
+                <Face who={who(job.agentId)} />
                 <span dir="auto">
                   <strong>{who(job.agentId).name}</strong>: {job.job}
                 </span>

@@ -1,35 +1,142 @@
 .row {
+  position: relative;
   margin: 0 auto;
 }
 
 .chairs,
-.cells {
+.cells,
+.hands {
   display: grid;
   gap: 8px;
 }
 
 .chairs {
+  position: relative;
   align-items: end;
   padding: 0 3%;
 }
 
-.chairSpot {
+/* The floor starts behind the chairs and goes on below. The room cuts off the rest. */
+.row:first-child .chairs::before {
+  content: '';
+  position: absolute;
+  z-index: -3;
+  bottom: -200vh;
+  left: 50%;
+  width: 200vw;
+  height: calc(200vh + var(--character-size) * 0.4);
+  border-top: 9px solid var(--skirting);
+  background: var(--floor);
+  transform: translateX(-50%);
+}
+
+.chairSpot,
+.busySpot,
+.waitingSpot {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   min-width: 0;
 }
 
-.table {
-  position: relative;
-  margin: -18px 0 26px;
-  padding: 16px 3% 10px;
-  border-radius: 46px 46px 70px 70px;
-  background: var(--surface);
-  box-shadow: 0 18px 0 var(--furniture-edge);
+/* A light behind whoever has the turn. */
+.busySpot::before,
+.waitingSpot::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: calc(var(--character-size) * -0.1);
+  left: 50%;
+  width: calc(var(--character-size) * 1.5);
+  height: calc(var(--character-size) * 1.5);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--turn-light) 45%, transparent);
+  transform: translateX(-50%);
+  animation: light 0.3s ease-out;
 }
 
-/* The free strip at the front of the table, where the paper lies. */
+.waitingSpot::before {
+  border: 7px solid var(--waiting);
+  background: var(--turn-light);
+}
+
+.table {
+  position: relative;
+  margin: calc(var(--character-size) * -0.1) 0 calc(var(--table-legs) + 18px);
+  padding: 20px 3% 8px;
+  border-radius: 30px 30px 44px 44px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--wood) 78%, var(--wood-light)), var(--wood) 55%, color-mix(in srgb, var(--wood) 88%, var(--wood-edge)));
+  box-shadow:
+    inset 0 4px 0 var(--wood-light),
+    0 18px 0 var(--wood-edge);
+}
+
+/* Two legs, only under the table in front. */
+.row:last-of-type .table::before,
+.row:last-of-type .table::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  width: 44px;
+  height: calc(var(--table-legs) + 18px);
+  border-radius: 0 0 12px 12px;
+  background: var(--wood-leg);
+}
+
+.table::before {
+  left: 11%;
+}
+
+.table::after {
+  right: 11%;
+}
+
+.hands {
+  position: absolute;
+  inset: -9px 3% auto;
+}
+
+.hands div {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--character-size) * 0.5);
+}
+
+.hands span {
+  width: 28px;
+  height: 20px;
+  border-radius: 14px 14px 11px 11px;
+  background: color-mix(in srgb, currentColor 84%, var(--pupil));
+}
+
+/* The free strip at the front of the table, where the paper and the finished app lie. */
 .paperSpot {
-  height: 46px;
+  height: 78px;
+}
+
+/* One small jump of joy, one after the other, when the app is on the table. */
+.joy .chairSpot svg {
+  animation: hop 0.45s 0.35s ease-out;
+}
+
+.joy .chairSpot:nth-child(2) svg {
+  animation-delay: 0.47s;
+}
+
+.joy .chairSpot:nth-child(n + 3) svg {
+  animation-delay: 0.59s;
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-9%);
+  }
+}
+
+@keyframes light {
+  from {
+    opacity: 0;
+  }
 }

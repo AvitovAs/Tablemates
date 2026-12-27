@@ -1,9 +1,13 @@
 .room {
+  /* A smaller room, so that it fits below the buttons. */
+  --character-size: 124px;
+  --bubble-space: 84px;
+  --bubble-size: 68px;
+  --table-legs: 32px;
   display: flex;
   flex: none;
   flex-direction: column;
-  padding: 18px 12px;
+  overflow: hidden;
   border-radius: var(--radius-big);
-  background: linear-gradient(var(--wall) 0 62%, var(--floor) 62% 100%);
   border: 3px solid var(--white);
 }

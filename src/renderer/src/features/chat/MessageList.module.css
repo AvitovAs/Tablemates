@@ -16,8 +16,9 @@
   margin-bottom: auto;
 }
 
-.empty {
-  color: var(--ink-soft);
+.emptyItems {
+  composes: items;
+  min-height: 100%;
 }
 
 .retry {

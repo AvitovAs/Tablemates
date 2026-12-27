@@ -50,7 +50,8 @@ export function changesOf(room: RoomState, requestId: string): Changes | undefin
   const all = room.tasks.filter((t) => t.requestId === requestId);
   const checks = lastChecks(all);
   const reviewed = all.some((t) => t.reviews && t.status === 'done');
-  const pages = tasks.flatMap((t) => t.files.filter(isWebPage).map((file) => ({ taskId: t.taskId, file })));
+  // A page that was undone may be gone.
+  const pages = tasks.filter((t) => !t.undone).flatMap((t) => t.files.filter(isWebPage).map((file) => ({ taskId: t.taskId, file })));
   const page = new Set(pages.map((p) => p.file)).size === 1 ? pages[0] : undefined;
   return tasks.length ? { checks, reviewed, page, finished: request.outcome === 'done', tasks } : undefined;
 }

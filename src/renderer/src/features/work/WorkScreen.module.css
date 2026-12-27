@@ -13,16 +13,46 @@
   align-items: center;
   gap: 6px 14px;
   width: 100%;
-  padding: 14px 18px;
+  min-height: 72px;
+  padding: 12px 20px;
   border: 0;
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 5px 0 var(--furniture-edge);
+  box-shadow: 0 6px 0 var(--furniture-edge);
   text-align: left;
 }
 
 .row:hover {
   background: var(--panel);
+}
+
+.thumbnail {
+  flex: none;
+  width: 132px;
+  height: 88px;
+  margin: 0 4px 0 -6px;
+  border-radius: 9px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.picture {
+  flex: none;
+  width: min(100%, 520px);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: var(--screen);
+  box-shadow: 0 6px 0 var(--furniture-edge);
+  overflow: hidden;
+}
+
+.picture img,
+.thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }
 
 .title {
@@ -34,18 +64,34 @@
   overflow-wrap: anywhere;
 }
 
+.team {
+  display: flex;
+  align-items: center;
+  font-size: 38px;
+}
+
+.team > * + * {
+  margin-left: -9px;
+}
+
 .done,
 .failed,
 .stopped,
 .running {
+  padding: 3px 13px;
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: var(--text-small);
   font-weight: 800;
 }
 
 .done {
+  background: var(--done-soft);
   color: var(--done-text);
 }
 
 .failed {
+  background: var(--failed-soft);
   color: var(--failed-text);
 }
 
@@ -54,7 +100,8 @@
 }
 
 .running {
-  color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
 .when {

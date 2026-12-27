@@ -4,10 +4,14 @@ import type { RoomState } from '@shared/room-state';
 import { FIXES_LABEL } from '@shared/events';
 import type { Settings } from '@shared/settings';
 import { useElementWidth } from '../../ui/use-element-width';
+import { Backdrop } from './Backdrop';
+import { FinishedApp } from './FinishedApp';
 import { HandoffPaper } from './HandoffPaper';
-import { tableRows } from './seating';
+import { shownSeat, tableRows } from './seating';
 import { TableRow } from './TableRow';
 import { WallScreen } from './WallScreen';
+import { appOnTable } from './app-on-table';
+import { usePagePicture } from './use-page-picture';
 import styles from './Room.module.css';
 
 interface Props {
@@ -37,17 +41,23 @@ export function Room({ room, agents, settings, live, wall, onTeam }: Props) {
   const caught = room.handoffs.filter((h) => h.requestId === request?.id && h.label === FIXES_LABEL).length;
   // A handoff from before this screen was opened lies still. Only a new one slides in.
   const [shownFirst] = useState(handoff?.id);
+  const waiting = agents.find((a) => shownSeat(room, a.profile.id).state === 'waiting');
+  const app = live ? appOnTable(room) : undefined;
+  const picture = usePagePicture(app, room.checkpoints.filter((c) => c.undone).length);
   const { columns, rows } = tableRows(agents, width, settings.roles.lead.agents[0]);
 
   return (
-    <div ref={frame} className={styles.room}>
-      {wall ?? <WallScreen request={request} tasks={tasks} caught={caught} live={live} />}
+    <div className={styles.room}>
+      <Backdrop />
+      <div ref={frame} className={styles.frame}>
+      {wall ?? <WallScreen request={request} tasks={tasks} caught={caught} live={live} waitsFor={waiting?.profile.name} picture={rows.length === 1 ? picture : ''} />}
       <div ref={stage} className={styles.stage} style={{ maxWidth: `calc(var(--character-size) * ${columns * 1.7})` }}>
         {rows.map((row) => (
           <TableRow
             key={row[0].profile.id}
             agents={row}
             columns={columns}
+            finished={Boolean(app)}
             room={room}
             roles={settings.roles}
             live={live}
@@ -56,7 +66,9 @@ export function Room({ room, agents, settings, live, wall, onTeam }: Props) {
             onTeam={onTeam}
           />
         ))}
-        {handoff && <HandoffPaper key={handoff.id} handoff={handoff} arriving={handoff.id !== shownFirst} stage={stage} />}
+        {handoff && <HandoffPaper key={handoff.id} handoff={handoff} cleared={Boolean(app)} arriving={handoff.id !== shownFirst} stage={stage} />}
+        {app && <FinishedApp key={app.taskId} {...app} />}
+      </div>
       </div>
     </div>
   );

@@ -1,6 +1,14 @@
-import { packageFile } from '../../platform/package-file';
+import { findProgram, wingetFolders } from '../../platform/find-program';
 
-/** The official Codex program, installed as a dependency of the app. */
+// Without the right to make links, winget leaves the program under its long name.
+const NAMES = ['codex', 'codex-x86_64-pc-windows-msvc', 'codex-aarch64-pc-windows-msvc'];
+
+/** OpenAI's Codex, as the user installed it. */
 export function codexProgram(): string | undefined {
-  return packageFile('@openai/codex-win32-x64', 'vendor', 'x86_64-pc-windows-msvc', 'bin', 'codex.exe');
+  const folders = wingetFolders('OpenAI.Codex');
+  for (const name of NAMES) {
+    const program = findProgram(name, folders);
+    if (program) return program;
+  }
+  return undefined;
 }

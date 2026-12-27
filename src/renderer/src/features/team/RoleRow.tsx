@@ -30,7 +30,7 @@ export function RoleRow({ role, detailed, setting, agents, onChange }: Props) {
           <p>{role.does}</p>
         </div>
         {lockedTo || alwaysOn ? (
-          <p className={styles.who}>
+          <p className={styles.fixed}>
             <strong>{who(lockedTo ?? first).name}</strong>, {lockedTo ? 'always' : 'set in the chat'}
           </p>
         ) : (

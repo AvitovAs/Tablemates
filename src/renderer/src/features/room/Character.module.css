@@ -4,8 +4,43 @@
   height: auto;
 }
 
+.head {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
 .chair {
   fill: var(--chair);
+}
+
+.chairEdge {
+  fill: var(--chair-edge);
+}
+
+/* Lit from the front, a little from above. */
+.light {
+  fill: var(--white);
+  stroke: var(--white);
+  stroke-width: 16;
+  stroke-linejoin: round;
+  opacity: 0.3;
+}
+
+.shade {
+  fill: var(--pupil);
+  opacity: 0.2;
+}
+
+.eyes {
+  animation: blink 5.5s infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.look {
+  transition: transform 0.35s ease-out;
 }
 
 .eye {
@@ -26,7 +61,7 @@
 .letter {
   fill: var(--pupil);
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 19px;
   font-weight: 700;
   text-anchor: middle;
 }
@@ -37,8 +72,18 @@
 }
 
 .asleep {
-  filter: grayscale(1);
-  opacity: 0.6;
+  filter: grayscale(0.75) brightness(0.8);
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
 }
 
 @keyframes sway {

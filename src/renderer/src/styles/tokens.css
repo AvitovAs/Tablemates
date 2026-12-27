@@ -1,26 +1,41 @@
 /* Every colour, size and font in the app. Change the look here. The second colour of a pair is for dark mode. */
 :root {
   color-scheme: light dark;
-  --wall: light-dark(#1f3268, #151e3a);
-  --floor: light-dark(#14224b, #0d142a);
+  --wall: light-dark(#24397a, #161f3d);
+  /* The light on the wall behind the team. */
+  --wall-light: light-dark(#38539f, #25325f);
+  --floor: light-dark(#17264f, #0c1228);
+  /* Behind whoever is working. */
+  --turn-light: light-dark(#5674cb, #3a4c8c);
+  --skirting: light-dark(#4a66b5, #2c3a6b);
+  --rug: light-dark(#3a3585, #26235a);
+  --floor-shadow: light-dark(#101b3c, #070b1a);
+  --wood: light-dark(#e3ae72, #6b4e3b);
+  --wood-light: light-dark(#f0c591, #7f604a);
+  --wood-edge: light-dark(#b87b43, #473226);
+  --wood-leg: light-dark(#96602f, #37261c);
   /* Text and lines straight on the wall or the floor. */
   --on-wall: #ffffff;
   --ink: light-dark(#16213f, #e9eefc);
   --ink-soft: light-dark(#4d5a80, #a9b6d9);
   --white: #ffffff;
-  /* Cards, the table and the boxes you type in. */
-  --surface: light-dark(#ffffff, #253159);
+  /* The menu and the chat, beside the room. */
+  --side: light-dark(#ffffff, #1d2748);
+  /* Cards and the boxes you type in. */
+  --surface: light-dark(#ffffff, #2a3663);
+  --bubble: light-dark(#ffffff, #e3e9fb);
   /* Dark in both modes: code, short messages and the Stop button. */
   --dark: light-dark(#16213f, #0a1022);
   /* Text on yellow and orange, which stay bright in both modes. */
   --on-bright: #16213f;
-  --panel: light-dark(#f1f4fd, #323e6c);
+  --panel: light-dark(#f1f4fd, #2f3b69);
   --line: light-dark(#e2e8f7, #455184);
   --furniture-edge: light-dark(#9fb4e6, #5669a8);
   --input-line: #7383ad;
   --accent: light-dark(#5b2bd9, #7a50f5);
   --accent-text: light-dark(#5b2bd9, #bca8ff);
   --accent-soft: light-dark(#e6dcff, #4b3f91);
+  --accent-edge: light-dark(#c4b0f3, #362c70);
   --waiting: #ff8a00;
   --waiting-soft: light-dark(#ffe3c2, #54391a);
   --done: #12a150;
@@ -29,18 +44,22 @@
   --failed-text: light-dark(#a8143a, #ffa9ba);
   --failed-soft: light-dark(#ffe1e7, #5b2136);
   --unknown: #7383ad;
+  --done-soft: light-dark(#e6f7ec, #1c4038);
   --paper: #ffe45c;
+  --paper-edge: #d3a413;
   --chair: light-dark(#5a76bd, #3b4d86);
+  --chair-edge: light-dark(#435c9e, #2b3a6b);
   --pupil: #0f1830;
   --screen: #0b1431;
   --screen-edge: #6f8bd6;
+  --screen-under: light-dark(#4560ab, #34467f);
   --screen-track: #3a4d86;
   --screen-fill: #3ddc84;
 
   --font-display: 'Fredoka Variable', system-ui, sans-serif;
   --font-body: 'Nunito Variable', system-ui, sans-serif;
   --font-code: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --text-small: 14px;
+  --text-small: 15px;
   --text-body: 16px;
   --text-title: 24px;
 
@@ -53,14 +72,17 @@
   --chat-width: clamp(340px, 28vw, 440px);
 
   /* The room shrinks on short windows. */
-  --character-size: 170px;
+  --character-size: 184px;
   --bubble-space: 112px;
   --bubble-size: 88px;
+  --table-legs: 52px;
+  /* All of the room but the picture on the wall screen. */
+  --room-rest: 775px;
 }
 
 /* Large text, from the Settings screen. */
 :root[data-text='large'] {
-  --text-small: 16.5px;
+  --text-small: 17.5px;
   --text-body: 19px;
   --text-title: 27px;
   --nav-width: 104px;
@@ -72,6 +94,7 @@
     --character-size: 124px;
     --bubble-space: 84px;
     --bubble-size: 68px;
+    --table-legs: 32px;
   }
 }
 
@@ -80,14 +103,17 @@
     --character-size: 108px;
     --bubble-space: 72px;
     --bubble-size: 58px;
+    --table-legs: 18px;
     --text-title: 20px;
   }
 }
 
 @media (min-width: 1700px) and (min-height: 940px) {
   :root {
-    --character-size: 210px;
-    --bubble-space: 130px;
-    --bubble-size: 100px;
+    --character-size: 250px;
+    --bubble-space: 138px;
+    --bubble-size: 106px;
+    --table-legs: 62px;
+    --room-rest: 915px;
   }
 }

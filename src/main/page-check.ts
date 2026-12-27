@@ -1,10 +1,9 @@
-import { readFileSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, relative } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BrowserWindow, session } from 'electron';
-import { isProtected } from './gate/policy';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { BrowserWindow } from 'electron';
 import type { PageResult } from './harness/types';
 import { hands } from './page-hands';
+import { DESKTOP, needsServer, openLocked } from './page-window';
 import { takeWalk, type WalkPage } from './page-walk';
 
 const LOAD_MS = 8000;
@@ -13,7 +12,6 @@ const SETTLE_MS = 1500;
 const ANSWER_MS = 1500;
 const PHONE = { width: 375, height: 700 };
 const SMALL_MS = 300;
-const DESKTOP = { width: 1100, height: 800 };
 /** Any number but 0: the app's own code in the page, apart from the page's code. */
 const OWN_WORLD = 1001;
 /** Nobody sits at the page to answer it. Copying only pretends to work, so that what you copied stays yours. */
@@ -27,60 +25,28 @@ const NOBODY_THERE = `
 const NOT_A_FAULT = /clipboard|NotAllowedError|prompt\(\)/i;
 const MAX_ERRORS = 5;
 const MAX_LENGTH = 300;
-const LOOKS = ['stylesheet', 'image', 'font', 'media'];
-const PARTS = ['mainFrame', 'script', ...LOOKS];
 
 /**
  * Opens a finished web page out of sight and returns the errors it shows, how it fits on a phone and what happened when the
- * app did `steps` in it, or undefined when that would prove nothing. The page is locked in: only parts of the project may load,
- * and its code can read no file as text, because its errors are shown to Claude. No network, windows, downloads or Node.
+ * app did `steps` in it, or undefined when that would prove nothing. The page is locked in, see
+ * page-window.ts, and its code can read no file as text, because its errors are shown to Claude.
  */
 export async function checkPage(projectDir: string, file: string, steps?: string[]): Promise<PageResult | undefined> {
   const path = join(projectDir, file);
   // These need a server, so they would fail here although they are fine.
-  if (/<script[^>]*(type=["']?module|src=["']?\/)/i.test(readFileSync(path, 'utf8'))) return undefined;
+  if (needsServer(path)) return undefined;
 
   const errors = new Set<string>();
   const add = (error: string) => errors.add(error.slice(0, MAX_LENGTH));
   let needsWeb = false;
   let outOfReach = false;
-  const inside = session.fromPartition('page-check');
-  inside.webRequest.onBeforeRequest(({ url, resourceType }, done) => {
-    if (/^(https?|wss?):/i.test(url) && !LOOKS.includes(resourceType)) needsWeb = true;
-    const allowed = /^(data|blob):/i.test(url) || (PARTS.includes(resourceType) && isPart(projectDir, url));
-    // For example a page that asks its own server, which does not run here.
-    if (!allowed && !LOOKS.includes(resourceType)) outOfReach = true;
-    done({ cancel: !allowed });
-  });
-  inside.webRequest.onErrorOccurred(({ url, error }) => {
-    if (error === 'net::ERR_FILE_NOT_FOUND') add(`Missing file: ${url.split('/').at(-1)}`);
-  });
-  // WebRTC and WebTransport never ask onBeforeRequest. A dead end as the way out stops them too.
-  await inside.setProxy({ mode: 'fixed_servers', proxyRules: '127.0.0.1:1', proxyBypassRules: '<-loopback>' });
-  inside.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
-  inside.setPermissionCheckHandler(() => false);
-  inside.removeAllListeners('will-download');
-  inside.on('will-download', (event) => event.preventDefault());
-
-  const window = new BrowserWindow({
-    ...DESKTOP,
-    show: false,
-    useContentSize: true,
-    frame: false,
-    webPreferences: { session: inside, sandbox: true, contextIsolation: true, disableDialogs: true, backgroundThrottling: false },
+  const window = await openLocked('page-check', projectDir, {
+    onWeb: () => (needsWeb = true),
+    onHeldBack: () => (outOfReach = true),
+    onMissing: (name) => add(`Missing file: ${name}`),
   });
   const { webContents } = window;
-  webContents.setAudioMuted(true);
-  webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
-  webContents.setWindowOpenHandler(() => {
-    outOfReach = true;
-    return { action: 'deny' };
-  });
-  webContents.on('will-navigate', (event) => {
-    outOfReach = true;
-    event.preventDefault();
-  });
-  webContents.on('will-prevent-unload', (event) => event.preventDefault());
+  const inside = webContents.session;
   webContents.on('console-message', ({ level, message, lineNumber }) => {
     if (level === 'error' && /^Uncaught\b/.test(message)) add(`${message.slice(0, MAX_LENGTH - 20)} (line ${lineNumber})`);
   });
@@ -140,33 +106,6 @@ async function tooWide(window: BrowserWindow): Promise<number | undefined> {
   const [inner, needed, cutOff] = (await Promise.race([measured, wait(ANSWER_MS)])) || [];
   // Windows may refuse to make a window this small. What a page cuts off on purpose is not too wide.
   return !cutOff && inner && inner <= PHONE.width ? Math.max(0, needed - inner) : undefined;
-}
-
-/** True for a file inside the project, also after following links. A missing file inside it counts, so that it is reported. */
-function isPart(projectDir: string, url: string): boolean {
-  try {
-    const { protocol, host } = new URL(url);
-    if (protocol !== 'file:' || host) return false;
-    const path = fileURLToPath(url);
-    const folder = realpathSync.native(projectDir);
-    return isOpen(projectDir, path) && isOpen(folder, real(path) ?? folder);
-  } catch {
-    return false;
-  }
-}
-
-function real(path: string): string | undefined {
-  try {
-    return realpathSync.native(path);
-  } catch {
-    return undefined;
-  }
-}
-
-/** Inside the folder, and not a file that may hold secrets. */
-function isOpen(folder: string, path: string): boolean {
-  const way = relative(folder, path);
-  return !way.startsWith('..') && !isAbsolute(way) && !isProtected(way);
 }
 
 const wait = (ms: number) => new Promise<false>((resolve) => setTimeout(resolve, ms, false));

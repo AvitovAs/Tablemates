@@ -21,7 +21,7 @@ export interface AgentProfile {
 
 /** Whether the agent's program is installed and signed in on this PC. */
 export interface AgentHealth {
-  state: 'ready' | 'missing' | 'signed-out' | 'error';
+  state: 'ready' | 'missing' | 'outdated' | 'signed-out' | 'error';
   version?: string;
   /** Plain-English explanation, including what to do when the state is not 'ready'. */
   detail: string;

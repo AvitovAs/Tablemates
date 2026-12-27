@@ -13,6 +13,7 @@ import { LeadPicker } from './LeadPicker';
 import { MessageList } from './MessageList';
 import { ProjectPicker } from './ProjectPicker';
 import { QuestionCard } from './QuestionCard';
+import { StartCard } from './StartCard';
 import { useAnswering } from './use-answering';
 import { useNextMessage } from './use-next-message';
 import styles from './ChatPanel.module.css';
@@ -27,7 +28,7 @@ interface Props {
   onClose?: () => void;
 }
 
-const STARTERS = ['Make a web page that splits a restaurant bill', 'Make a quiz about Dana, who is always late'];
+const STARTERS = ['Make a page that splits a bill', 'Make a quiz about Dana, who is always late'];
 
 const SURPRISES = [
   'Make a memory card game with emoji',
@@ -45,7 +46,7 @@ function isAbout(message: ChatMessage, question: Question): boolean {
 
 export function ChatPanel({ room, agents, running, projectTopics, editor, onClose }: Props) {
   const run = useRun();
-  const [refill, setRefill] = useState<{ text: string }>();
+  const [refill, setRefill] = useState<{ text: string; instead?: boolean }>();
   const { roles, projectDir, recentProjects } = editor.values;
   const { target, choose, skip, keepWriting } = useAnswering(room.questions);
 
@@ -88,7 +89,7 @@ export function ChatPanel({ room, agents, running, projectTopics, editor, onClos
           </Button>
         )}
       </header>
-      <MessageList room={room} projectDir={projectDir} onRetry={(text) => setRefill({ text })} hidden={(m) => room.questions.some((q) => isAbout(m, q))} />
+      <MessageList room={room} lead={roles.lead.agents[0]} onRetry={(text) => setRefill({ text })} hidden={(m) => room.questions.some((q) => isAbout(m, q))} start={<StartCard ready={Boolean(projectDir)} ideas={STARTERS} surprises={SURPRISES} onPick={(text) => setRefill({ text, instead: true })} />} />
       <div className={styles.bottom}>
         {(room.approvals.length > 0 || room.questions.length > 0) && (
           <div className={styles.needsYou}>
@@ -128,9 +129,7 @@ export function ChatPanel({ room, agents, running, projectTopics, editor, onClos
           answering={target?.id}
           refill={refill}
           names={agents.map((a) => a.profile.name)}
-          placeholder={target ? 'Type your answer' : running ? "What's next?" : ended === 'done' ? 'What next? Pictures work too' : 'Message the team, or @ one AI'}
-          starters={room.messages.length === 0 && projectDir ? STARTERS : []}
-          surprises={SURPRISES}
+          placeholder={target ? 'Type your answer' : running ? 'Add something for after this' : ended === 'done' ? 'What next? Pictures work too' : 'Message the team, or @ one AI'}
           action={running && !target ? 'Send next' : 'Send'}
           onStop={running ? () => void focusAfter(run(() => window.harness.stop())) : undefined}
           onKeepWriting={keepWriting}

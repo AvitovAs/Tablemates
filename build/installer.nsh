@@ -4,6 +4,12 @@
 !define SETUP_ARGS '-NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\setup\setup.ps1"'
 !define SETUP_LINK "$SMPROGRAMS\Tablemates Setup.lnk"
 
+!macro customWelcomePage
+  !define MUI_WELCOMEPAGE_TITLE "Before you install Tablemates"
+  !define MUI_WELCOMEPAGE_TEXT "Tablemates works with the command-line programs (CLIs) of the AIs. Install them first:$\r$\n$\r$\n1.  Claude Code: needed, with a paid Claude plan$\r$\n2.  Git: needed, for Undo and testing$\r$\n3.  Codex CLI, for ChatGPT: optional$\r$\n4.  Antigravity CLI, for Gemini: optional$\r$\n$\r$\nYou do not need their desktop apps. The commands to install them are on github.com/AvitovAs/Tablemates.$\r$\n$\r$\nIs one missing? The setup at the end checks, and offers to install it from its maker."
+  !insertmacro MUI_PAGE_WELCOME
+!macroend
+
 !macro customFinishPage
   Function StartApp
     ; An update, or an installation without screens, only opens the app.

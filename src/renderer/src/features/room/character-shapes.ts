@@ -10,11 +10,11 @@ export const BODY_PATHS: Record<CharacterShape, string> = {
 
 export type Mood = 'idle' | 'thinking' | 'waiting' | 'done' | 'failed' | 'asleep';
 
-/** Eye height, where the pupils look (across, down) and the mouth, for each mood. */
+/** Eye height, where the pupils look (across, down) and the mouth, for each mood. Who waits for you has an open mouth instead of a line. */
 export const FACES: Record<Mood, { eye: number; look: [number, number]; mouth: string }> = {
   idle: { eye: 16, look: [0, 77], mouth: 'M72 106Q85 114 98 106' },
   thinking: { eye: 16, look: [5, 69], mouth: 'M76 110H98' },
-  waiting: { eye: 20, look: [0, 84], mouth: 'M80 108Q85 102 90 108Q85 116 80 108' },
+  waiting: { eye: 20, look: [0, 84], mouth: '' },
   done: { eye: 16, look: [0, 77], mouth: 'M64 102Q85 126 106 102' },
   failed: { eye: 16, look: [0, 82], mouth: 'M70 116Q85 102 100 116' },
   asleep: { eye: 0, look: [0, 76], mouth: 'M79 110H91' },

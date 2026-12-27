@@ -5,6 +5,10 @@
   gap: 18px;
   height: 100%;
   overflow-y: auto;
+  /* The wall of the room, and a strip of its floor. */
+  background:
+    linear-gradient(to bottom, transparent 88%, var(--skirting) 88% calc(88% + 7px), var(--floor) calc(88% + 7px)),
+    radial-gradient(ellipse 70% 60% at 50% 45%, var(--wall-light), var(--wall));
   padding: 24px clamp(16px, 2.5vw, 36px) 32px;
 }
 

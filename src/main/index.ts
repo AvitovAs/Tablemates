@@ -22,7 +22,8 @@ import { type ApiHandlers, serveApi } from './ipc';
 import { createKeepAwake } from './keep-awake';
 import { checkPage } from './page-check';
 import { openSetup } from './open-setup';
-import { resultPage } from './result-page';
+import { forgetPictures, pagePicture } from './page-picture';
+import { resultFolder, resultPage } from './result-page';
 import { savePicture, wasPasted } from './save-picture';
 import { notify } from './notify';
 import { gitProgram } from './platform/find-program';
@@ -85,6 +86,7 @@ function start(): void {
     const record = { ...log.append(historyCopy(event)), event };
     room = applyEvent(room, record);
     keepAwake(room);
+    if (event.type === 'request.finished' || event.type === 'checkpoint.undone') forgetPictures();
     push(API_STREAMS.onEvent, record);
     if (event.type === 'request.finished') testNewLocks();
     if (settings.get().notifications) notify(event, window, (id) => team.connector(id)?.profile.name ?? 'An AI');
@@ -190,6 +192,7 @@ function start(): void {
       const problem = await shell.openPath(resultPage(room, String(taskId), String(file)));
       if (problem) throw new Error(problem);
     },
+    pagePicture: async (taskId, file) => pagePicture(resultFolder(room, String(taskId), String(file)), String(file)),
     changedLines: (taskId, file) => harness.changedLines(String(taskId), String(file)),
     saveSettings: async ({ notes, models, roles, limits, notifications, textSize, theme }) => {
       updateSettings((s) => ({

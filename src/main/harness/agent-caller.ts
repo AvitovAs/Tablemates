@@ -52,7 +52,7 @@ export function createAgentCaller(run: Run): AgentCaller {
     if (!info) return new ConnectorError('missing', `${agentId} has no seat at the table.`);
     const { state, detail } = info.health;
     if (state === 'ready') return new ConnectorError('failed', `${info.profile.name} has not passed its safety test.`);
-    return new ConnectorError(state === 'error' ? 'failed' : state, detail);
+    return new ConnectorError(state === 'error' ? 'failed' : state === 'outdated' ? 'missing' : state, detail);
   }
 
   function report(call: Call, progress: Progress): void {

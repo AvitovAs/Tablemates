@@ -1,0 +1,126 @@
+/* Quiet colours close to the wall, so that the team stays the first thing you see. */
+.wall {
+  --window-top: clamp(26px, 5vh, 60px);
+  --window-left: clamp(16px, 4.5cqw, 90px);
+  --window-width: clamp(110px, 15cqw, 170px);
+  position: absolute;
+  inset: 0;
+}
+
+.window,
+.shelf {
+  position: absolute;
+  display: none;
+  height: auto;
+}
+
+.window {
+  top: var(--window-top);
+  left: var(--window-left);
+  width: var(--window-width);
+}
+
+.shelf {
+  top: clamp(44px, 8vh, 92px);
+  right: clamp(16px, 4.5cqw, 90px);
+  width: clamp(120px, 16cqw, 180px);
+}
+
+/* What the window lets in: the sun, or a little of the moon. */
+.beam {
+  position: absolute;
+  display: none;
+  top: calc(var(--window-top) + var(--window-width) * 0.2);
+  left: calc(var(--window-left) + var(--window-width) * 0.1);
+  width: 56cqw;
+  height: 58%;
+  filter: blur(9px);
+}
+
+.beam::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(to bottom, light-dark(rgb(255 226 140 / 0.3), rgb(160 185 255 / 0.18)), transparent);
+  clip-path: polygon(0 0, calc(var(--window-width) * 0.8) 0, 100% 100%, 36% 100%);
+}
+
+/* Only where there is room beside the screen on the wall. */
+@container (min-width: 800px) {
+  .beam,
+  .window,
+  .shelf {
+    display: block;
+  }
+}
+
+.frame,
+.sill {
+  fill: light-dark(#8fa6e0, #46568f);
+}
+
+.bars {
+  fill: none;
+  stroke: light-dark(#8fa6e0, #46568f);
+  stroke-width: 7;
+}
+
+.sky {
+  fill: light-dark(#a9c8fb, #0d1636);
+}
+
+.sun {
+  fill: light-dark(#ffd873, transparent);
+}
+
+.cloud {
+  fill: light-dark(#eef4ff, transparent);
+}
+
+.moon {
+  fill: light-dark(transparent, #f4e6b0);
+}
+
+.stars {
+  fill: light-dark(transparent, #cdd8ff);
+}
+
+.farHill {
+  fill: light-dark(#7fbf9a, #1c3350);
+}
+
+.nearHill {
+  fill: light-dark(#56a37b, #17283f);
+}
+
+.leaf {
+  fill: light-dark(#3fa076, #2c6b56);
+}
+
+.pot {
+  fill: light-dark(#c9704a, #7d4a38);
+}
+
+.potRim {
+  fill: light-dark(#dd8660, #935a45);
+}
+
+.bookA {
+  fill: light-dark(#7a8fe0, #43549a);
+}
+
+.bookB {
+  fill: light-dark(#d98aa5, #7a4a63);
+}
+
+.bookC {
+  fill: light-dark(#59b0b8, #2f6670);
+}
+
+.board {
+  fill: light-dark(#c08a56, #5f4535);
+}
+
+.boardEdge {
+  fill: light-dark(#8f6034, #3d2b20);
+}

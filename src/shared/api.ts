@@ -23,6 +23,8 @@ export interface HarnessApi {
   showProject(): Promise<void>;
   /** Opens a web page that a task made, in the browser. */
   openResult(taskId: string, file: string): Promise<void>;
+  /** What a web page that a task made looks like, as a data URL. Empty when no picture could be taken. */
+  pagePicture(taskId: string, file: string): Promise<string>;
   /** The lines that a task changed in one file, as Git shows them. */
   changedLines(taskId: string, file: string): Promise<string>;
   saveSettings(patch: SettingsPatch): Promise<void>;
@@ -69,6 +71,7 @@ export const API_METHODS = [
   'savePicture',
   'showProject',
   'openResult',
+  'pagePicture',
   'changedLines',
   'saveSettings',
   'openSetup',

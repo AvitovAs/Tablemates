@@ -19,7 +19,7 @@ export function usePaperPosition(
       const at = spot.getBoundingClientRect();
       const half = paper.current.offsetWidth / 2;
       const middle = at.left - box.left + at.width / 2;
-      setPosition({ left: Math.min(Math.max(middle, half), box.width - half), top: at.top - box.top + 4 });
+      setPosition({ left: Math.min(Math.max(middle, half), box.width - half), top: at.top - box.top + 26 });
     };
     measure();
     const observer = new ResizeObserver(measure);

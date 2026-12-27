@@ -1,5 +1,4 @@
 import { query, type Options, type SDKMessage } from '@anthropic-ai/claude-agent-sdk';
-import { sep } from 'node:path';
 import { ConnectorError, stoppedError, type Turn, type TurnResult } from '../connector';
 import { errorFromMessage } from '../errors';
 import { startProblem } from '../start-problem';
@@ -13,6 +12,7 @@ export async function runQuery(turn: Turn, extra: Options, onMessage: (message: 
   if (turn.signal.aborted) throw stoppedError();
 
   const program = claudeProgram();
+  if (!program) throw new ConnectorError('missing', 'Claude is not installed');
   const tree = stoppableProcess(turn.signal);
   const options: Options = {
     // Nothing from the user's own Claude setup: no settings files, hooks, servers or saved sessions.
@@ -24,8 +24,7 @@ export async function runQuery(turn: Turn, extra: Options, onMessage: (message: 
     maxBudgetUsd: turn.maxCostUsd,
     model: turn.model,
     env: claudeEnv(),
-    // Only the packaged app needs the path: otherwise the SDK finds its program itself.
-    pathToClaudeCodeExecutable: program?.includes(`app.asar.unpacked${sep}`) ? program : undefined,
+    pathToClaudeCodeExecutable: program,
     outputFormat: turn.schema ? { type: 'json_schema', schema: turn.schema } : undefined,
     ...tree.options,
     ...extra,

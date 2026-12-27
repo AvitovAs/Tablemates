@@ -8,12 +8,14 @@ import { Button } from '../../ui/Button';
 import { Panel } from '../../ui/Panel';
 import { Screen } from '../../ui/Screen';
 import { CHAT_HIDDEN, useMediaQuery } from '../../ui/use-media-query';
+import { appOnTable } from '../room/app-on-table';
 import { changesOf } from './changes';
 import { ChangesCard } from './ChangesCard';
 import { requestTokens } from './request-records';
 import { Replay } from './Replay';
 import { TaskDetail } from './TaskDetail';
 import { TaskFacts } from './TaskFacts';
+import { Thumbnail } from './Thumbnail';
 import styles from './WorkScreen.module.css';
 
 interface Props {
@@ -33,6 +35,7 @@ export function RequestDetail({ request, records, room, agents, settings, onBack
   const tasks = room.tasks.filter((t) => t.requestId === request.id);
   const tokens = [...requestTokens(records, request.id)];
   const changes = changesOf(room, request.id);
+  const page = appOnTable(room, request.id);
   const narrow = useMediaQuery(CHAT_HIDDEN);
   const task = tasks.find((t) => t.id === taskId);
 
@@ -55,6 +58,7 @@ export function RequestDetail({ request, records, room, agents, settings, onBack
               <p>{request.outcome ? 'This was answered in the chat, without any steps.' : 'The team is choosing who does what.'}</p>
             </Panel>
           )}
+          {page && <Thumbnail page={page} large />}
           <ol className={styles.list}>
             {tasks.map((t) => (
               <li key={t.id}>

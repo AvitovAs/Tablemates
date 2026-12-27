@@ -2,7 +2,7 @@ import type { AgentInfo } from '@shared/agents';
 import type { SeatView } from '@shared/room-state';
 import { useNow } from '../../ui/use-now';
 import { HelperBadge } from './HelperBadge';
-import { sleepReason } from './seating';
+import { asleepWords, sleepReason } from './seating';
 import styles from './TableSeat.module.css';
 
 interface Props {
@@ -32,15 +32,16 @@ export function TableSeat({ agent, seat, roles, asleep, live, showHelpers, helpe
       <h2 className={styles.name} dir="auto">
         {agent.profile.name}
       </h2>
-      <p className={styles.roles}>{roles}</p>
+      {!asleep && <p className={styles.roles}>{roles}</p>}
+      {showHelpers && seat.helpers.length > 0 && <HelperBadge helpers={seat.helpers} open={helpersOpen} onToggle={onToggleHelpers} />}
       {asleep ? (
         <>
           <p className={styles.reason} title={sleepReason(agent)}>
-            {sleepReason(agent)}
+            {asleepWords(agent)}
           </p>
           {onTeam && agent.lockTest !== 'testing' && (
-            <button type="button" className={styles.link} onClick={onTeam}>
-              Fix on the Team screen
+            <button type="button" className={styles.link} title="Opens the Team screen" onClick={onTeam}>
+              Fix it
             </button>
           )}
         </>
@@ -50,7 +51,6 @@ export function TableSeat({ agent, seat, roles, asleep, live, showHelpers, helpe
           {live && seat.state === 'thinking' && seat.at && <Silence since={seat.at} />}
         </p>
       )}
-      {showHelpers && seat.helpers.length > 0 && <HelperBadge helpers={seat.helpers} open={helpersOpen} onToggle={onToggleHelpers} />}
     </div>
   );
 }

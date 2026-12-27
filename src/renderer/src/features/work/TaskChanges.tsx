@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { countFiles } from '../../ui/format';
 import { useRun } from '../../ui/Toasts';
@@ -7,8 +7,15 @@ import { ChangedFiles } from './ChangedFiles';
 import type { TaskFiles } from './changes';
 import styles from './ChangesCard.module.css';
 
+interface Props {
+  task: TaskFiles;
+  only: boolean;
+  /** Stands before Undo. */
+  children?: ReactNode;
+}
+
 /** The files of one task, with an Undo that asks first. */
-export function TaskChanges({ task, only }: { task: TaskFiles; only: boolean }) {
+export function TaskChanges({ task, only, children }: Props) {
   const run = useRun();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,6 +38,7 @@ export function TaskChanges({ task, only }: { task: TaskFiles; only: boolean }) 
         </summary>
         <ChangedFiles taskId={taskId} files={files} />
       </details>
+      {children}
       {!undone && (
         <Button small aria-expanded={asking} onClick={() => setAsking(!asking)}>
           Undo

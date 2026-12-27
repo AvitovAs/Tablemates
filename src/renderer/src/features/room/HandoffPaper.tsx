@@ -10,11 +10,13 @@ interface Props {
   handoff: Handoff;
   /** False when it was already there as the room opened, so it does not slide. */
   arriving: boolean;
+  /** Off the table, to make room for the finished app. What you are reading stays open. */
+  cleared: boolean;
   stage: RefObject<HTMLElement | null>;
 }
 
 /** The newest handoff, as a yellow paper that slides from the giver to the taker. Give it key={handoff.id}. */
-export function HandoffPaper({ handoff, arriving, stage }: Props) {
+export function HandoffPaper({ handoff, arriving, cleared, stage }: Props) {
   const [sent, setSent] = useState(!arriving);
   const [reading, setReading] = useState(false);
   const paper = useRef<HTMLButtonElement>(null);
@@ -34,7 +36,7 @@ export function HandoffPaper({ handoff, arriving, stage }: Props) {
         ref={paper}
         type="button"
         className={arriving ? styles.arriving : styles.paper}
-        style={position ?? { visibility: 'hidden' }}
+        style={position && !cleared ? position : { visibility: 'hidden' }}
         title={`${route}. Open to read it.`}
         onClick={() => setReading(true)}
       >

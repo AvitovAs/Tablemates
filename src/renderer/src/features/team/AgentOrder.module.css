@@ -47,3 +47,7 @@
 .order button:disabled {
   opacity: 0.35;
 }
+
+.name svg {
+  font-size: 22px;
+}

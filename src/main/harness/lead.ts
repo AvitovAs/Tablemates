@@ -48,7 +48,8 @@ export async function askLead(run: Run, caller: AgentCaller, message: string): P
     }
   }
 
-  run.say('harness', `${failures.join(' ')} No AI can lead right now. Look at the Team screen, or start your message with @ and a name.`);
+  const someoneCan = leadsFor(run, caller).some((id) => caller.canWork(id));
+  run.say('harness', `${failures.join(' ')} No AI can lead right now. Look at the Team screen${someoneCan ? ', or start your message with @ and a name' : ''}.`);
   return { tasks: [], warnings: [], byLead: false };
 }
 

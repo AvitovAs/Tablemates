@@ -2,8 +2,8 @@
   Gets this PC ready for Tablemates: installs what is missing, then opens each sign-in that is needed.
   The installer runs it at the end, and "Tablemates Setup" in the Start menu runs it again. It is safe to repeat.
 
-  Claude and ChatGPT (Codex) come inside the app. Git and Antigravity come from their makers through winget,
-  Windows' own package manager. Keep this file plain ASCII: Windows PowerShell 5.1 misreads anything else.
+  The app brings no AI of its own. Each AI's command-line program comes from its maker, and so does Git, through
+  winget, Windows' own package manager. Keep this file plain ASCII: Windows PowerShell 5.1 misreads anything else.
 #>
 param(
   # Only says what is missing. Installs nothing and opens no sign-in.
@@ -12,6 +12,8 @@ param(
 
 $SignInMinutes = 5
 $CheckSeconds = 20
+# The same number as OLDEST in src/main/connectors/claude/health.ts.
+$OldestClaude = '2.1.339'
 
 function Say([string]$Text, [string]$Color = 'Gray') { Write-Host $Text -ForegroundColor $Color }
 
@@ -27,17 +29,19 @@ function Find-Program([string]$Name) {
   Update-Path
   $found = Get-Command "$Name.exe" -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($found) { return $found.Source }
-  $agyFolder = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
-  if ($Name -eq 'agy' -and (Test-Path $agyFolder)) { return $agyFolder }
+  # Where the makers' own installers and winget put them, when that folder is not on the Path.
+  $winget = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet'
+  $places = @{
+    claude = "$env:USERPROFILE\.local\bin\claude.exe", "$winget\Links\claude.exe", "$winget\Packages\Anthropic.ClaudeCode_*\claude.exe"
+    # Without the right to make links, winget leaves Codex under its long name.
+    codex  = "$winget\Links\codex.exe", "$winget\Packages\OpenAI.Codex_*\codex-*-pc-windows-msvc.exe"
+    agy    = "$env:LOCALAPPDATA\agy\bin\agy.exe", "$winget\Links\agy.exe", "$winget\Packages\Google.AntigravityCLI_*\agy.exe"
+  }
+  foreach ($place in $places[$Name]) {
+    $file = Get-Item $place -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($file) { return $file.FullName }
+  }
 }
-
-# The programs inside the app: next to this script when installed, in node_modules when run from the source code.
-function Find-Bundled([string]$Path) {
-  $roots = (Join-Path $PSScriptRoot '..\app.asar.unpacked\node_modules'), (Join-Path $PSScriptRoot '..\..\node_modules')
-  $roots | ForEach-Object { Join-Path $_ $Path } | Where-Object { Test-Path $_ } | Select-Object -First 1
-}
-function Find-Claude { Find-Bundled '@anthropic-ai\claude-agent-sdk-win32-x64\claude.exe' }
-function Find-Codex { Find-Bundled '@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe' }
 
 # --- Asking whether each AI is signed in. None of these uses any of the plan. ---
 
@@ -52,7 +56,11 @@ function Read-Output([string]$Program, [string[]]$Arguments) {
   $errors = $process.StandardError.ReadToEndAsync()
   $said = $process.StandardOutput.ReadToEndAsync()
   # Without internet a program may never answer.
-  if (-not $process.WaitForExit($CheckSeconds * 1000)) { $process.Kill(); return [pscustomobject]@{ Code = -1; Text = '' } }
+  if (-not $process.WaitForExit($CheckSeconds * 1000)) {
+    $process.Kill()
+    Say '  A program did not answer in time. Is the internet connection working?' Yellow
+    return [pscustomobject]@{ Code = -1; Text = '' }
+  }
   [pscustomobject]@{ Code = $process.ExitCode; Text = $said.Result + $errors.Result }
 }
 function Test-ClaudeSignedIn([string]$Program) { (Read-Output $Program 'auth', 'status').Text -match '"loggedIn":\s*true' }
@@ -73,6 +81,17 @@ function Install-Package([string]$Id) {
     return
   }
   winget install --id $Id --exact --source winget | Out-Host
+}
+
+# The app refuses an old Claude Code, so it is updated here.
+function Update-OldClaude([string]$Program) {
+  if (-not $Program -or (Read-Output $Program '--version').Text -notmatch '(\d+\.\d+\.\d+)') { return }
+  if ([version]$Matches[1] -ge [version]$OldestClaude) { return }
+  Say "  [  ] Claude Code $($Matches[1]) is too old for Tablemates" Yellow
+  if ($CheckOnly) { return }
+  if ((Read-Host '       Update it now? Press Enter for yes, or type n for no') -match '^\s*n') { return }
+  if ($Program -like '*\WinGet\*') { winget upgrade --id Anthropic.ClaudeCode --exact --source winget | Out-Host }
+  else { & $Program update | Out-Host }
 }
 
 function Say-Browser { Say '  Sign in in your browser. Closed that page too early? Close this window and open "Tablemates Setup" in the Start menu.' }
@@ -110,7 +129,7 @@ function Get-Tool([string]$Name, [string]$Command, [string]$Package, [string]$Wh
 
 # Returns true when the AI is signed in at the end.
 function Confirm-SignIn([string]$Name, [string]$Program, [string]$Test, [string]$Open) {
-  if (-not $Program) { Say "  [!!] $Name was not found" Red; return $false }
+  if (-not $Program) { return $false }
   if (& $Test $Program) { Say "  [ok] $Name is signed in" Green; return $true }
   Say "  [  ] $Name is not signed in" Yellow
   if ($CheckOnly) { return $false }
@@ -125,19 +144,20 @@ function Start-Setup {
   Say "`nTablemates setup`n" Cyan
   Say '1. Programs'
   $git = Get-Tool 'Git' 'git' 'Git.Git' 'Without it there is no Undo, and Claude cannot run or test its work.'
-  $agy = Get-Tool 'Antigravity' 'agy' 'Google.AntigravityCLI' 'It is one of the three AIs.'
-  Say '  Claude and ChatGPT (Codex) come with the app.'
+  $claudeCode = Get-Tool 'Claude Code' 'claude' 'Anthropic.ClaudeCode' 'Tablemates needs it: Claude does all the work on this PC.'
+  Update-OldClaude $claudeCode
+  $codexCli = Get-Tool 'Codex, for ChatGPT' 'codex' 'OpenAI.Codex' 'Optional. It brings ChatGPT to the table.'
+  $agy = Get-Tool 'Antigravity CLI' 'agy' 'Google.AntigravityCLI' 'Optional. It brings Gemini to the table.'
 
   Say "`n2. Sign-ins (your own accounts, no API keys)"
-  $claude = Confirm-SignIn 'Claude' (Find-Claude) 'Test-ClaudeSignedIn' 'Open-ClaudeSignIn'
-  $codex = Confirm-SignIn 'ChatGPT' (Find-Codex) 'Test-CodexSignedIn' 'Open-CodexSignIn'
-  $google = $false
-  if ($agy) { $google = Confirm-SignIn 'Antigravity' $agy 'Test-AgySignedIn' 'Open-AgySignIn' }
+  $claude = Confirm-SignIn 'Claude' $claudeCode 'Test-ClaudeSignedIn' 'Open-ClaudeSignIn'
+  $codex = Confirm-SignIn 'ChatGPT' $codexCli 'Test-CodexSignedIn' 'Open-CodexSignIn'
+  $google = Confirm-SignIn 'Antigravity' $agy 'Test-AgySignedIn' 'Open-AgySignIn'
 
   Say ''
   if ($git -and $claude -and $codex -and $google) { Say 'Everything is ready.' Green; $code = 0 }
   elseif ($claude) { Say 'Tablemates is ready to start. Something above was skipped. To add it later, open Tablemates Setup in the Start menu.' Yellow; $code = 1 }
-  else { Say 'Tablemates needs Claude to be signed in before it can work. Run this setup again.' Red; $code = 2 }
+  else { Say 'Tablemates needs Claude Code, signed in, before it can work. Run this setup again.' Red; $code = 2 }
   if ($CheckOnly) { return $code }
 
   Say 'In the app: choose a project folder. ChatGPT and Antigravity then take a short safety test by themselves.'

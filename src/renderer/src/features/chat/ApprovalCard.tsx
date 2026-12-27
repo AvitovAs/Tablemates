@@ -26,10 +26,10 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
       </pre>
       <p dir="auto">{approval.reason && `${approval.reason}. `}If you say no, Claude goes on without it and tells you.</p>
       <div className={styles.buttons}>
-        <Button tone={approval.care ? 'soft' : 'primary'} small disabled={busy} onClick={() => decide('yes')}>
+        <Button tone={approval.care ? 'soft' : 'primary'} className={styles.answer} disabled={busy} onClick={() => decide('yes')}>
           Yes
         </Button>
-        <Button small disabled={busy} onClick={() => decide('no')}>
+        <Button className={styles.answer} disabled={busy} onClick={() => decide('no')}>
           No
         </Button>
         {approval.repeated && (

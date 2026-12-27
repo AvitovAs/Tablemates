@@ -16,24 +16,19 @@ export function ChangesCard({ changes }: { changes: Changes }) {
   const failed = checks.filter((c) => !c.passed);
   const bad = failed.length > 0 || !finished;
   const undone = tasks.every((t) => t.undone);
+  // In one row with the only task, below the button that you came for.
+  const inRow = Boolean(page) && tasks.length === 1;
+  const folder = !undone && (
+    <Button small tone={page ? 'soft' : 'primary'} onClick={() => run(() => window.harness.showProject())}>
+      Open the folder
+    </Button>
+  );
 
   return (
     <section className={bad && !undone ? styles.badCard : styles.card}>
       <h3>
         {undone ? 'Undone' : !finished ? 'Not finished' : failed.length ? 'Something failed' : 'Ready'}
       </h3>
-      {!undone && (
-        <div className={styles.buttons}>
-          {page && (
-            <Button small tone="primary" onClick={() => run(() => window.harness.openResult(page.taskId, page.file))}>
-              Open it
-            </Button>
-          )}
-          <Button small tone={page ? 'soft' : 'primary'} onClick={() => run(() => window.harness.showProject())}>
-            Open the folder
-          </Button>
-        </div>
-      )}
       {!undone && checks.length === 0 && <p>{reviewed ? 'Another AI read it, but no test ran.' : 'Nobody has checked it yet.'} Try it yourself.</p>}
       {!undone && checks.length > 0 && (
         <ul className={styles.checks}>
@@ -46,8 +41,20 @@ export function ChangesCard({ changes }: { changes: Changes }) {
         </ul>
       )}
       {!undone && !failed.length && checks.length > 0 && checks.every((c) => c.page) && <p>{triedLine(checks)}</p>}
+      {!undone && (
+        <div className={styles.buttons}>
+          {page && (
+            <Button tone="primary" className={styles.open} onClick={() => run(() => window.harness.openResult(page.taskId, page.file))}>
+              Open it
+            </Button>
+          )}
+          {!inRow && folder}
+        </div>
+      )}
       {tasks.map((task) => (
-        <TaskChanges key={task.taskId} task={task} only={tasks.length === 1} />
+        <TaskChanges key={task.taskId} task={task} only={tasks.length === 1}>
+          {inRow && folder}
+        </TaskChanges>
       ))}
     </section>
   );

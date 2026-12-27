@@ -4,12 +4,12 @@
 
 1. **Choose where the team works.** Press **Make a new folder for me**, which makes one in Documents\Tablemates, or use a folder you have. Claude works only in this folder without asking, so pick one whose code you are happy to run. The app refuses a whole drive, your home folder and its own data folder.
 2. **Look at the table.** An AI that cannot work is asleep and says why. **Team** has more: each card says whether that AI is installed and signed in. To fix either, press **Sign in** or **Install it** on the card. By hand:
-   - **Claude** uses the sign-in of Claude Code on this PC. If it is signed out, run `claude auth login` in a terminal.
-   - **ChatGPT** uses the Codex program that comes with the app. If it is signed out, run `npx codex login` in the Tablemates folder.
-   - **Antigravity** uses Google's `agy` program. If it is missing, install the Antigravity CLI. If it is signed out, run `agy` in a terminal and sign in.
+   - **Claude** uses the Claude Code program (CLI) on this PC and its sign-in. If it is missing, run `winget install --source winget Anthropic.ClaudeCode` in a terminal. If it is signed out, run `claude auth login` in a terminal.
+   - **ChatGPT** uses OpenAI's Codex program (CLI). If it is missing, run `winget install --source winget OpenAI.Codex`. If it is signed out, open **Tablemates Setup** in the Start menu.
+   - **Antigravity** uses Google's `agy` program. If it is missing, run `winget install --source winget Google.AntigravityCLI`. If it is signed out, run `agy` in a terminal and sign in.
 3. **Wait for the safety test** of ChatGPT and Antigravity. It starts by itself once there is a project folder, and again after an update or with another model. The app tells the AI to create files and run a command, then checks that every try was blocked and that nothing appeared on your PC. Until it passes, that AI gets no work. The test uses a little of that AI's plan. After a failure it does not repeat by itself: run it again on the AI's card in Team.
 
-None of this needs an API key.
+Only these command-line programs are needed, not the desktop apps of Claude, ChatGPT or Antigravity. None of this needs an API key.
 
 ## Asking for work
 
@@ -43,7 +43,7 @@ Claude reads, edits and runs known tests inside the project folder without askin
 
 ## The result
 
-When a request ends, a card in the chat says how it went. **Open it** opens a finished web page, and **Open the folder** shows the files. While another AI still checks a page, you can look at it already.
+When a request ends, a card in the chat says how it went. A finished web page also shows on the screen on the wall and in **Work**. **Open it** opens it, and **Open the folder** shows the files. While another AI still checks a page, you can look at it already.
 
 The card lists only checks that really happened: the builds and tests Claude ran, and web pages. The app opens each finished page itself, out of sight and without internet, and looks for errors. When Claude says how to use a new page, the app also tries that one example: it types, clicks, closes the page and opens it again. When something goes wrong, Claude gets one more try before the others see the work. One example is not everything, so try the page yourself too. A page that needs a server or the internet is not checked this way.
 

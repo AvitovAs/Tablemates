@@ -6,7 +6,7 @@
   width: var(--nav-width);
   overflow-y: auto;
   padding: 12px 8px;
-  background: var(--surface);
+  background: var(--side);
 }
 
 .bottom {

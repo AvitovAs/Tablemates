@@ -39,6 +39,14 @@ export function sleepReason(agent: AgentInfo): string {
   return agent.lockTest === 'testing' ? 'Taking its safety test…' : 'Safety test needed';
 }
 
+const ASLEEP = { missing: 'Not installed', outdated: 'Too old', 'signed-out': 'Signed out', error: 'Not reachable' } as const;
+
+/** The same in a few words. The Team screen says the rest. */
+export function asleepWords(agent: AgentInfo): string {
+  const { health } = agent;
+  return health.state === 'ready' || health.checking ? sleepReason(agent) : ASLEEP[health.state];
+}
+
 export function rolesHeld(agentId: AgentId, roles: Settings['roles']): string {
   const on = ROLES.filter((r) => roles[r.id]?.enabled);
   const first = on.filter((r) => roles[r.id].agents[0] === agentId);

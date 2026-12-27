@@ -3,6 +3,7 @@
   padding: 12px 14px 14px;
   border-radius: 22px;
   background: var(--panel);
+  box-shadow: 0 5px 0 var(--wood-edge);
   text-align: left;
 }
 

@@ -13,14 +13,10 @@ interface Props {
   project: string;
   /** The open question that the next message answers. It gets its own box, so a half-typed message is never sent as an answer. */
   answering?: string;
-  /** Text to put in the box, such as a message to try again. */
-  refill?: { text: string };
+  /** Text to put in the box: a message to try again, or an idea that takes the place of the one before it. */
+  refill?: { text: string; instead?: boolean };
   names: string[];
   placeholder: string;
-  /** Shown while the box and the chat are empty. A click puts one in the box. */
-  starters: string[];
-  /** "Surprise me" puts one of these in the box. */
-  surprises: string[];
   /** What the button says. */
   action: string;
   /** While the team works: ends all work. */
@@ -32,7 +28,7 @@ interface Props {
 }
 
 /** The message box. Enter sends, Shift+Enter starts a new line, "@" suggests names. */
-export function Composer({ project, answering = '', refill, names, placeholder, starters, surprises, action, onStop, onKeepWriting, onSend }: Props) {
+export function Composer({ project, answering = '', refill, names, placeholder, action, onStop, onKeepWriting, onSend }: Props) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const message = `in:${project}`;
   const key = answering || message;
@@ -45,6 +41,8 @@ export function Composer({ project, answering = '', refill, names, placeholder, 
   const [active, setActive] = useState(0);
   const [closed, setClosed] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
+  /** The last idea put in the box. The next one may take its place, but never that of your own words. */
+  const idea = useRef('');
   const mention = closed ? null : mentionAt(text, caret);
   const suggestions = matchingNames(names, mention);
   const chosen = Math.min(active, suggestions.length - 1);
@@ -59,18 +57,21 @@ export function Composer({ project, answering = '', refill, names, placeholder, 
   }, [project]);
 
   // Ready to type when the app opens.
-  useEffect(() => box.current?.focus(), []);
+  useEffect(() => {
+    // Without a folder the one thing to do is on the wall.
+    if (project) box.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!refill) return;
-    change(message, (typed) => (typed.startsWith(refill.text) ? typed : [refill.text, typed].filter(Boolean).join('\n\n')));
+    const before = idea.current;
+    idea.current = refill.instead ? refill.text : '';
+    change(message, (typed) => {
+      if (!typed.trim() || typed.trim() === before) return refill.text;
+      return typed.startsWith(refill.text) ? typed : `${refill.text}\n\n${typed}`;
+    });
     box.current?.focus();
   }, [refill]);
-
-  const start = (idea: string) => {
-    setText(idea);
-    box.current?.focus();
-  };
 
   const pick = (name: string) => {
     const next = completeMention(text, mention!, caret, name);
@@ -121,24 +122,12 @@ export function Composer({ project, answering = '', refill, names, placeholder, 
 
   return (
     <form
-      className={`${styles.form} ${onStop ? styles.working : ''}`}
+      className={`${styles.form} ${onStop && text.trim() ? styles.working : ''}`}
       onSubmit={(event) => {
         event.preventDefault();
         void send();
       }}
     >
-      {!text && starters.length > 0 && (
-        <div className={styles.starters}>
-          {starters.map((starter) => (
-            <Button key={starter} small onClick={() => start(starter)}>
-              {starter}
-            </Button>
-          ))}
-          <Button small onClick={() => start(surprises[Math.floor(Math.random() * surprises.length)] ?? '')}>
-            Surprise me
-          </Button>
-        </div>
-      )}
       {suggestions.length > 0 && <MentionList id="mention-list" names={suggestions} active={chosen} onPick={pick} />}
       <label htmlFor="team-message" className="sr-only">
         {answering ? 'Your answer' : 'Message the team'}
@@ -174,9 +163,11 @@ export function Composer({ project, answering = '', refill, names, placeholder, 
           Stop
         </Button>
       )}
-      <Button type="submit" tone="primary" disabled={!text.trim()}>
-        {action}
-      </Button>
+      {(!onStop || text.trim()) && (
+        <Button type="submit" tone="primary" disabled={!text.trim()}>
+          {action}
+        </Button>
+      )}
     </form>
   );
 }

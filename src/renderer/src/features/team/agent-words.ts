@@ -3,6 +3,7 @@ import { formatTime } from '../../ui/format';
 
 const HEALTH_WORDS: Record<Exclude<AgentHealth['state'], 'ready'>, string> = {
   missing: 'Not installed',
+  outdated: 'Too old',
   'signed-out': 'Signed out',
   error: 'Has a problem',
 };

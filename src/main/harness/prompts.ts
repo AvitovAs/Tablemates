@@ -22,6 +22,8 @@ const QUESTION =
   'Only when you cannot go on without the user, end your answer with one line: QUESTION: your question [option A | option B]. The options are optional. Do not use a tool to ask the user or to wait: write that line and end your answer. The user’s reply arrives in a new message.';
 const COMMANDS =
   'The usual test, build, version, "ls" and "git status" commands run at once. Every other command waits for a yes from the user, so ask only for what the task needs, one plain command at a time. Edit files with your file tools, not with commands. A no is about that one command: go on with the rest. The reviewer only reads: do not write test steps for it. Put a new small web page in one HTML file that needs no others, unless the user asks for more: it is easy to send to a friend. Name it after what it is, such as tip-calculator.html, and never write over a page that is something else. Do not open a browser for it: the app does. Build what the user asked for, with what anyone would expect from such a page, and make that work really well. Where the user left something for you to choose, such as which chores and prizes, start with good ones that are easy to change. What only the user can know, such as names, addresses, expenses or a shopping list, stays empty. Leave out rare cases, settings and exports that they did not ask for. Do not test with code typed into a command (such as node -e), because the user would have to read and approve it: use a test file. Write one only when the request asks for tests, the project has them, or the result cannot be checked otherwise. A test file you wrote can stay: deleting files needs a yes from the user. For a web page, write no test file or test page unless the user asks. Name files by their place in the project, not by their full path. End with a report of at most 80 words for someone who cannot read code: what they can do now, any test you ran and how it went, and in one sentence the most important thing that nobody checked. For a web page leave out what was not run or seen: the app shows that below your report. A small change needs one or two sentences. Report only on your task: the lead already answered any other question in the message. Never write that something is untested because the user said no.';
+const LOOKS =
+  'Give a new web page a look of its own, not a white card on a pale background: colours that come from the subject (yellow only for something yellow), the main thing very large, and one simple SVG drawing that belongs to the subject and changes with what people do. One idea is enough, so keep the code short. Nothing that moves may cover text, buttons or the game. The main thing and its buttons fit on a small laptop and on a phone without scrolling. A game waits for the first move, lets the player choose how hard it starts and gets harder as they do well. In a page that already exists, keep its look.';
 const WALK =
   'If you changed what people click or type in a web page, end your answer with a walk through its main use. The app does these steps for you, starting with nothing saved. The user never sees them, so do not mention them:\n' +
   ['WALK: index.html', 'type "Ana" in "Friend\'s name"', 'click "Add"', 'see "1 friend"', 'reopen', 'see "Ana"'].join('\n') +
@@ -37,11 +39,12 @@ export const LESSONS = lessonsFile.replace(/<!--[\s\S]*?-->\s*/g, '').trim();
 
 /** `direct`: the user called this AI by name, so it answers as itself and not in a role. */
 export function systemPrompt(role: RoleId, settings: Settings, direct = false): string {
-  const rules = role === 'executor' ? [COMMANDS, WALK, QUESTION, SHORT, MATERIAL] : [TEXT_ONLY, FILES, QUESTION, SHORT, MATERIAL];
+  const rules = role === 'executor' ? [COMMANDS, LOOKS, WALK, QUESTION, SHORT, MATERIAL] : [TEXT_ONLY, FILES, QUESTION, SHORT, MATERIAL];
   return join([
     direct ? 'The user is talking to you directly.' : `Your role in this team of AIs: ${roleById(role).name}.`,
     !direct && settings.roles[role].instructions,
     rules.join('\n'),
+    role === 'coder' && LOOKS,
     !direct && LEARNERS.includes(role) && LESSONS,
     notesFor(settings),
   ]);

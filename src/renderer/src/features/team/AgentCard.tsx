@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AgentInfo } from '@shared/agents';
+import type { AgentHealth, AgentInfo } from '@shared/agents';
 import type { Settings, SettingsPatch } from '@shared/settings';
 import { Button } from '../../ui/Button';
 import { Panel } from '../../ui/Panel';
@@ -18,14 +18,16 @@ interface Props {
   onEdit: (patch: SettingsPatch) => void;
 }
 
+/** What the setup can do about each state. */
+const SETUP_HELP: Partial<Record<AgentHealth['state'], string>> = { missing: 'Install it', outdated: 'Update it', 'signed-out': 'Sign in' };
+
 /** One AI: its state in a line, and the rest behind Details. */
 export function AgentCard({ agent, settings, onEdit }: Props) {
   const { profile, health, lockTest, canWork, custom } = agent;
   const run = useRun();
   const [editing, setEditing] = useState(false);
   const added = settings.customAgents.find((a) => a.id === profile.id);
-  // The setup can install only Antigravity. The other programs are part of this app.
-  const setupHelps = !custom && (health.state === 'signed-out' || (health.state === 'missing' && profile.id === 'antigravity'));
+  const setupHelp = custom ? undefined : SETUP_HELP[health.state];
   const locked = lockTest !== 'not-needed';
 
   return (
@@ -39,9 +41,9 @@ export function AgentCard({ agent, settings, onEdit }: Props) {
           <p className={canWork ? styles.yes : styles.no}>{statusWords(agent)}</p>
         </div>
       </header>
-      {setupHelps && (
+      {setupHelp && (
         <Button small tone="primary" onClick={() => run(() => window.harness.openSetup())}>
-          {health.state === 'missing' ? 'Install it' : 'Sign in'}
+          {setupHelp}
         </Button>
       )}
       {locked && !canWork && health.state === 'ready' && lockTest !== 'testing' && <LockTestButton agentId={profile.id} name={profile.name} />}

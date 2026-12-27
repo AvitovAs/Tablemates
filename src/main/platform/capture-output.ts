@@ -19,3 +19,8 @@ export async function captureOutput(program: string, args: string[], timeoutMs: 
 export function versionIn(text: string): string | undefined {
   return /\d+\.\d+\.\d+[\w.-]*/.exec(text)?.[0];
 }
+
+/** Whether version a came before version b. */
+export function isOlder(a: string, b: string): boolean {
+  return a.localeCompare(b, 'en', { numeric: true }) < 0;
+}

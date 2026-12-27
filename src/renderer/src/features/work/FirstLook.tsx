@@ -30,12 +30,12 @@ function LookCard({ taskId, file, checkedBy }: { taskId: string; file: string; c
   return (
     <section ref={card} className={styles.card}>
       <h3>You can look already</h3>
+      <p>{who(checkedBy).name} is still checking it.</p>
       <div className={styles.buttons}>
-        <Button small tone="primary" onClick={() => run(() => window.harness.openResult(taskId, file))}>
+        <Button tone="primary" className={styles.open} onClick={() => run(() => window.harness.openResult(taskId, file))}>
           Open it
         </Button>
       </div>
-      <p>{who(checkedBy).name} is still checking it.</p>
     </section>
   );
 }

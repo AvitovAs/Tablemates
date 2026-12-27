@@ -3,11 +3,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  max-width: 94%;
-  padding: 12px 15px 14px;
+  width: 100%;
+  padding: 14px 16px 16px;
   border: 2px solid var(--done);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--done-soft);
   overflow-wrap: anywhere;
 }
 
@@ -15,19 +15,31 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
+}
+
+.card h3 {
+  font-size: 20px;
+}
+
+/* The one thing you came for. */
+button.open {
+  flex: 1 1 100%;
+  min-height: 48px;
+  font-size: 18px;
 }
 
 .task {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   width: 100%;
 }
 
 .task details {
-  flex: 1 1 0;
+  flex: 1 1 56px;
   min-width: 0;
   font-size: var(--text-small);
 }
@@ -66,6 +78,7 @@
 .badCard {
   composes: card;
   border-color: var(--failed);
+  background: var(--surface);
 }
 
 .passed,

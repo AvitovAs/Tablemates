@@ -1,13 +1,15 @@
+/* On the edge of the place card, so that nothing on the card moves. */
 .badge {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 9px);
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 7px;
-  max-width: 100%;
-  min-height: 40px;
-  margin-top: 8px;
-  padding: 4px 14px;
+  gap: 7px;
+  white-space: nowrap;
+  min-height: 28px;
+  padding: 0 11px;
   border: 2px solid var(--ink);
   border-radius: 22px;
   background: var(--surface);

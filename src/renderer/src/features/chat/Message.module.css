@@ -19,6 +19,10 @@
   font-weight: 800;
 }
 
+.author svg {
+  font-size: 28px;
+}
+
 .body {
   max-width: 94%;
   padding: 11px 15px;
@@ -38,12 +42,16 @@
 
 .jobs li {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 8px;
   margin-top: 8px;
   padding-top: 8px;
   border-top: 2px solid var(--surface);
   overflow-wrap: anywhere;
+}
+
+.jobs svg {
+  font-size: 22px;
 }
 
 .more {

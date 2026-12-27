@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import type { AgentId, AgentInfo } from '@shared/agents';
 import { useWho } from '../../app/agents-context';
 import { AgentOption } from '../../ui/AgentOption';
-import { ColorDot } from '../../ui/ColorDot';
+import { Face } from '../room/Face';
 import styles from './AgentOrder.module.css';
 
 interface Props {
@@ -31,7 +31,7 @@ export function AgentOrder({ role, required, chosen, agents, onChange }: Props) 
         {chosen.map((id, i) => (
           <li key={id}>
             <span className={styles.name}>
-              <ColorDot color={who(id).color} />
+              <Face who={who(id)} />
               <strong dir="auto">{who(id).name}</strong>
               <span>{i === 0 ? 'first choice' : 'fallback'}</span>
             </span>

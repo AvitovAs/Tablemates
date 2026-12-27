@@ -6,7 +6,13 @@ import styles from './Bubble.module.css';
 export function Bubble({ state }: { state: AgentState }) {
   return (
     <div className={styles.space}>
-      {state !== 'idle' && (
+      {/* Done is a small badge at the shoulder: the big bubble is for who is busy or needs you. */}
+      {state === 'done' && (
+        <div className={styles.badge}>
+          <StatusSign state="done" />
+        </div>
+      )}
+      {state !== 'idle' && state !== 'done' && (
         <div className={styles.bubble}>
           <StatusSign state={state} big />
         </div>

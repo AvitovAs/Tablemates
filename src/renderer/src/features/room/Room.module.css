@@ -1,13 +1,48 @@
 .room {
+  position: relative;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
-  justify-content: space-evenly;
-  gap: 10px;
+  overflow: clip;
+  padding: clamp(14px, 6vh - 16px, 52px) 16px 22px;
+  background: radial-gradient(ellipse 62% 58% at 50% 52%, var(--wall-light), var(--wall));
+  container-type: inline-size;
+}
+
+.frame {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .stage {
   position: relative;
+  isolation: isolate;
   align-self: center;
   width: 100%;
+  margin-block: auto clamp(0px, 3vh, 40px);
+}
+
+/* The rug, and the shadow of the table on it. */
+.stage::before,
+.stage::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  border-radius: 50%;
+}
+
+.stage::before {
+  inset: auto -3% -14px;
+  height: calc(var(--table-legs) + 74px);
+  background: var(--rug);
+}
+
+.stage::after {
+  inset: auto 6% 0;
+  height: 34px;
+  background: var(--floor-shadow);
+  opacity: 0.55;
 }

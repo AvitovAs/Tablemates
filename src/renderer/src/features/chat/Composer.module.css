@@ -17,6 +17,14 @@ textarea.input {
   field-sizing: content;
 }
 
+/* One thick line, not two. */
+textarea.input:focus-visible {
+  border-color: var(--accent-text);
+  outline: 1px solid var(--accent-text);
+  outline-offset: 0;
+  box-shadow: none;
+}
+
 /* Two buttons beside the box would leave no room to write. */
 .working {
   justify-content: flex-end;
@@ -24,11 +32,4 @@ textarea.input {
 
 .working textarea.input {
   flex-basis: 100%;
-}
-
-.starters {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: 8px;
 }

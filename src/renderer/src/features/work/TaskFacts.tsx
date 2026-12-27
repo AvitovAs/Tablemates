@@ -2,7 +2,7 @@ import type { TaskView } from '@shared/room-state';
 import { roleById } from '@shared/roles';
 import { TASK_STATUS_LABELS } from '@shared/tasks';
 import { useWho } from '../../app/agents-context';
-import { ColorDot } from '../../ui/ColorDot';
+import { Face } from '../room/Face';
 import { formatDuration, formatTokens } from '../../ui/format';
 import { useNow } from '../../ui/use-now';
 import styles from './TaskFacts.module.css';
@@ -15,7 +15,7 @@ export function TaskFacts({ task, short = false }: { task: TaskView; short?: boo
 
   const people = task.agents.map((id) => (
     <span key={id} className={styles.agent}>
-      <ColorDot color={who(id).color} />
+      <Face who={who(id)} />
       <bdi>{who(id).name}</bdi>
     </span>
   ));

@@ -7,7 +7,7 @@ const TIMEOUT_MS = 20_000;
 
 export async function checkCodexHealth(): Promise<AgentHealth> {
   const program = codexProgram();
-  if (!program) return { state: 'missing', detail: 'Part of Tablemates is missing. Install it again.' };
+  if (!program) return { state: 'missing', detail: 'Its program from OpenAI is missing.' };
   try {
     const version = versionIn((await captureOutput(program, ['--version'], TIMEOUT_MS)).stdout);
     if (!version) return notStarted('Codex');

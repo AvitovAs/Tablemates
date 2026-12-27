@@ -1,5 +1,15 @@
 .seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  min-height: 94px;
   min-width: 0;
+  margin: 0 4%;
+  padding: 12px 10px 8px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 5px 0 var(--wood-edge);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -18,7 +28,7 @@
 .reason {
   display: -webkit-box;
   min-height: 21px;
-  margin-top: 4px;
+  margin-top: 3px;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
